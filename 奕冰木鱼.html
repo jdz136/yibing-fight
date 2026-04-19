@@ -1,0 +1,4787 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>奕冰木鱼</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary-red: #8B0000;
+      --dark-red: #5C0000;
+      --gold: #FFD700;
+      --gold-dark: #DAA520;
+      --bg-dark: #1A0A0A;
+      --bg-card: #2D1515;
+      --text-light: #F5E6D3;
+    }
+
+    body {
+      font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-light);
+      min-height: 100vh;
+      overflow: hidden;
+      background-image:
+        radial-gradient(ellipse at top, rgba(139, 0, 0, 0.2) 0%, transparent 50%),
+        radial-gradient(ellipse at bottom, rgba(218, 165, 32, 0.1) 0%, transparent 50%);
+    }
+
+    /* 顶部状态栏 */
+    .header {
+      background: linear-gradient(180deg, var(--dark-red) 0%, var(--primary-red) 100%);
+      padding: 12px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3px solid var(--gold);
+    }
+
+    .game-title {
+      font-size: 24px;
+      font-weight: bold;
+      color: var(--gold);
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+      letter-spacing: 4px;
+    }
+
+    .time-display {
+      font-size: 13px;
+      color: rgba(245, 230, 211, 0.9);
+      background: rgba(0, 0, 0, 0.3);
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 1px solid var(--gold-dark);
+    }
+
+    .status-bar {
+      display: flex;
+      gap: 25px;
+    }
+
+    .status-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 6px 16px;
+      border-radius: 20px;
+      border: 2px solid var(--gold-dark);
+    }
+
+    .status-icon { font-size: 20px; }
+    .status-label { font-size: 12px; color: rgba(245, 230, 211, 0.7); }
+    .status-value { font-size: 16px; font-weight: bold; color: var(--gold); }
+
+    /* 主内容区 */
+    .main-container {
+      display: flex;
+      height: calc(100vh - 80px);
+    }
+
+    /* 左侧商城 */
+    .shop-panel {
+      width: 320px;
+      height: 100%;
+      background: var(--bg-card);
+      border-right: 3px solid var(--gold-dark);
+      overflow-y: auto;
+    }
+
+    .panel-header {
+      background: linear-gradient(135deg, var(--primary-red) 0%, var(--dark-red) 100%);
+      padding: 15px;
+      text-align: center;
+      border-bottom: 2px solid var(--gold);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .panel-title { font-size: 20px; color: var(--gold); }
+    .panel-subtitle { font-size: 11px; color: rgba(245, 230, 211, 0.6); margin-top: 3px; }
+
+    .category { margin-bottom: 15px; }
+
+    .category-title {
+      font-size: 14px;
+      color: var(--gold);
+      padding: 6px 12px;
+      background: rgba(139, 0, 0, 0.3);
+      border-left: 3px solid var(--gold);
+      margin-bottom: 8px;
+    }
+
+    .item-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      padding: 0 12px;
+    }
+
+    .shop-item {
+      background: rgba(0, 0, 0, 0.3);
+      border: 2px solid transparent;
+      border-radius: 8px;
+      padding: 10px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .shop-item:hover {
+      border-color: var(--gold);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(255, 215, 0, 0.3);
+    }
+
+    .shop-item.disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .shop-item.disabled:hover {
+      transform: none;
+      box-shadow: none;
+      border-color: transparent;
+    }
+
+    .shop-item.sold-out {
+      cursor: not-allowed;
+    }
+
+    .shop-item.sold-out .item-emoji {
+      filter: grayscale(100%);
+      opacity: 0.6;
+    }
+
+    .shop-item.sold-out:hover {
+      transform: none;
+      box-shadow: none;
+      border-color: transparent;
+    }
+
+    .item-sold-tag {
+      font-size: 9px;
+      color: rgba(245, 230, 211, 0.6);
+      margin-top: 3px;
+    }
+
+    .item-emoji { font-size: 26px; margin-bottom: 5px; }
+    .item-name { font-size: 11px; margin-bottom: 3px; }
+    .item-price { font-size: 12px; color: var(--gold); font-weight: bold; }
+
+    /* 中间农田 */
+    .game-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      background: radial-gradient(circle at 50% 80%, rgba(74, 124, 78, 0.2) 0%, transparent 40%);
+    }
+
+    .farm-container {
+      position: relative;
+      width: 320px;
+      height: 320px;
+    }
+
+    .farm {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at 30% 30%, #5A8F5A 0%, #4A7C4E 30%, #3D6B40 60%, #2D5A2D 100%);
+      border: 6px solid var(--gold-dark);
+      box-shadow: 0 0 0 3px var(--dark-red), 0 0 30px rgba(255, 215, 0, 0.3), inset 0 0 50px rgba(0, 0, 0, 0.3);
+      cursor: pointer;
+      transition: all 0.1s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+    }
+
+    .farm::before {
+      content: '';
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 40% 35%, rgba(255, 255, 255, 0.1) 0%, transparent 30%);
+    }
+
+    .farm:hover {
+      transform: scale(1.02);
+      box-shadow: 0 0 0 3px var(--dark-red), 0 0 50px rgba(255, 215, 0, 0.5), inset 0 0 50px rgba(0, 0, 0, 0.3);
+    }
+
+    .farm:active { transform: scale(0.98); }
+
+    .farm-content { text-align: center; z-index: 1; }
+    .farm-emoji { 
+      font-size: 90px; 
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+      user-select: none;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+    }
+    .farm-hint { font-size: 14px; color: rgba(245, 230, 211, 0.8); margin-top: 8px; }
+
+    .automation-status {
+      margin-top: 15px;
+      padding: 8px 20px;
+      background: rgba(74, 124, 78, 0.3);
+      border: 1px solid #4A7C4E;
+      border-radius: 20px;
+      font-size: 13px;
+      color: #7CB77C;
+    }
+
+    /* 股票模块 */
+    .stock-section {
+      margin-top: 15px;
+      background: rgba(0, 0, 0, 0.4);
+      border: 2px solid var(--gold-dark);
+      border-radius: 12px;
+      padding: 12px;
+      width: 100%;
+      max-width: 600px;
+    }
+
+    .stock-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--gold-dark);
+    }
+
+    .stock-title {
+      font-size: 14px;
+      color: var(--gold);
+      font-weight: bold;
+    }
+
+    .stock-fee {
+      font-size: 10px;
+      color: rgba(245, 230, 211, 0.6);
+    }
+
+    .stock-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    .stock-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+    }
+
+    .stock-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stock-emoji { font-size: 18px; }
+
+    .stock-name-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stock-name {
+      font-weight: bold;
+      color: var(--text-light);
+    }
+
+    .stock-price {
+      color: var(--gold);
+      font-weight: bold;
+    }
+
+    .stock-change {
+      font-size: 10px;
+    }
+
+    .stock-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .stock-buy-btn, .stock-sell-btn {
+      padding: 4px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--gold);
+      font-size: 10px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.2s;
+    }
+
+    .stock-buy-btn {
+      background: linear-gradient(135deg, #E74C3C 0%, #C0392B 100%);
+      color: white;
+    }
+
+    .stock-buy-btn:hover:not(:disabled) {
+      transform: scale(1.05);
+      box-shadow: 0 2px 8px rgba(231, 76, 60, 0.4);
+    }
+
+    .stock-sell-btn {
+      background: linear-gradient(135deg, #27AE60 0%, #1E8449 100%);
+      color: white;
+    }
+
+    .stock-sell-btn:hover:not(:disabled) {
+      transform: scale(1.05);
+      box-shadow: 0 2px 8px rgba(39, 174, 96, 0.4);
+    }
+
+    .stock-buy-btn:disabled, .stock-sell-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .stock-owned {
+      font-size: 10px;
+      color: rgba(245, 230, 211, 0.7);
+      min-width: 40px;
+      text-align: right;
+    }
+
+    .stock-qty {
+      width: 40px;
+      padding: 3px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--gold-dark);
+      background: rgba(0, 0, 0, 0.4);
+      color: var(--gold);
+      font-size: 11px;
+      text-align: center;
+    }
+
+    .stock-qty::-webkit-inner-spin-button,
+    .stock-qty::-webkit-outer-spin-button {
+      opacity: 1;
+    }
+
+    .stock-info-row {
+      display: flex;
+      gap: 5px;
+      font-size: 9px;
+      margin: 2px 0;
+    }
+
+    .trade-record {
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-size: 9px;
+    }
+
+    .trade-record.buy {
+      background: rgba(231, 76, 60, 0.3);
+      color: #E74C3C;
+    }
+
+    .trade-record.sell {
+      background: rgba(39, 174, 96, 0.3);
+      color: #27AE60;
+    }
+
+    /* 退市样式 */
+    .stock-item.delisted {
+      background: rgba(100, 100, 100, 0.3);
+      border: 1px dashed rgba(150, 150, 150, 0.5);
+      opacity: 0.7;
+    }
+
+    .stock-delist-notice {
+      display: block;
+      font-size: 11px;
+      color: #999;
+      font-weight: bold;
+      margin-top: 2px;
+    }
+
+    .stock-delist-reason {
+      display: block;
+      font-size: 9px;
+      color: rgba(200, 200, 200, 0.6);
+    }
+
+    .stock-delist-info {
+      font-size: 9px;
+      color: rgba(200, 200, 200, 0.5);
+      text-align: right;
+    }
+
+    /* 金币弹出 */
+    .coin-popup {
+      position: absolute;
+      font-size: 20px;
+      font-weight: bold;
+      color: var(--gold);
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+      pointer-events: none;
+      animation: coinFloat 1s ease-out forwards;
+      z-index: 100;
+    }
+
+    @keyframes coinFloat {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-80px) scale(1.3); }
+    }
+
+    /* 右侧银行 */
+    .bank-panel {
+      width: 280px;
+      height: 100%;
+      background: var(--bg-card);
+      border-left: 3px solid var(--gold-dark);
+      padding: 15px;
+      overflow-y: auto;
+    }
+
+    .bank-header {
+      text-align: center;
+      padding-bottom: 15px;
+      border-bottom: 2px solid var(--gold-dark);
+      margin-bottom: 15px;
+    }
+
+    .bank-emoji { font-size: 48px; margin-bottom: 8px; }
+    .bank-name { font-size: 18px; color: var(--gold); font-weight: bold; }
+    .bank-manager { font-size: 12px; color: rgba(245, 230, 211, 0.6); margin-top: 3px; }
+
+    .bank-balance {
+      background: rgba(139, 0, 0, 0.3);
+      border: 2px solid var(--gold-dark);
+      border-radius: 12px;
+      padding: 15px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .balance-label { font-size: 12px; color: rgba(245, 230, 211, 0.7); margin-bottom: 3px; }
+    .balance-value { font-size: 26px; color: var(--gold); font-weight: bold; }
+
+    .bank-info {
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .info-title {
+      font-size: 12px;
+      color: var(--gold);
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--gold-dark);
+      padding-bottom: 4px;
+    }
+
+    .info-item {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      margin-bottom: 6px;
+    }
+
+    .info-value { color: var(--gold); font-weight: bold; }
+
+    .bank-tip {
+      background: linear-gradient(135deg, rgba(139, 0, 0, 0.5) 0%, rgba(92, 0, 0, 0.5) 100%);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .tip-title { color: var(--gold); font-weight: bold; margin-bottom: 6px; }
+
+    /* 背包 */
+    .inventory-section {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 2px solid var(--gold-dark);
+    }
+
+    .inventory-title { font-size: 14px; color: var(--gold); margin-bottom: 8px; text-align: center; }
+
+    .total-value-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 10px;
+      padding: 6px 12px;
+      background: rgba(139, 0, 0, 0.3);
+      border-radius: 15px;
+      border: 1px solid var(--gold-dark);
+    }
+
+    .total-value-label { font-size: 11px; color: rgba(245, 230, 211, 0.8); }
+    .total-value { font-size: 14px; color: var(--gold); font-weight: bold; }
+    .bonus-ratio { font-size: 11px; color: #4A7C4E; }
+
+    .inventory-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      max-height: 600px;
+      overflow-y: auto;
+    }
+
+    .inventory-item {
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 6px;
+      padding: 6px;
+      text-align: center;
+    }
+
+    .inv-emoji { font-size: 20px; }
+    .inv-quantity { font-size: 10px; color: var(--gold); }
+    .inv-name { font-size: 9px; color: rgba(245, 230, 211, 0.6); }
+
+    /* 底部股份交易区 */
+    .footer-panel {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 700px;
+      background: linear-gradient(180deg, var(--bg-card) 0%, #1F0F0F 100%);
+      border-top: 3px solid var(--gold);
+      border-left: 3px solid var(--gold-dark);
+      border-right: 3px solid var(--gold-dark);
+      border-radius: 12px 12px 0 0;
+      padding: 12px 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 25px;
+    }
+
+    .share-section {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .share-title {
+      font-size: 14px;
+      color: var(--gold);
+      font-weight: bold;
+    }
+
+    .share-info {
+      display: flex;
+      gap: 12px;
+    }
+
+    .share-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 6px 12px;
+      border-radius: 16px;
+      border: 1px solid var(--gold-dark);
+    }
+
+    .share-label { font-size: 11px; color: rgba(245, 230, 211, 0.8); }
+    .share-value { font-size: 13px; color: var(--gold); font-weight: bold; }
+
+    .share-trade {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .share-price {
+      font-size: 10px;
+      color: rgba(245, 230, 211, 0.6);
+      max-width: 150px;
+      text-align: center;
+    }
+
+    .buy-share-btn {
+      background: linear-gradient(135deg, #4A7C4E 0%, #3D6B40 100%);
+      border: 2px solid var(--gold);
+      border-radius: 16px;
+      padding: 6px 16px;
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .buy-share-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+    }
+
+    .buy-share-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* 通知 */
+    .notification {
+      position: fixed;
+      top: 80px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: linear-gradient(135deg, var(--primary-red) 0%, var(--dark-red) 100%);
+      border: 3px solid var(--gold);
+      border-radius: 15px;
+      padding: 15px 35px;
+      text-align: center;
+      z-index: 1000;
+      opacity: 0;
+      transition: all 0.5s ease;
+      pointer-events: none;
+    }
+
+    .notification.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .notif-emoji { font-size: 40px; margin-bottom: 8px; }
+    .notif-title { font-size: 16px; color: var(--gold); font-weight: bold; }
+    .notif-content { font-size: 13px; margin-top: 4px; }
+
+    /* 购买成功 */
+    .purchase-success {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(0, 0, 0, 0.9);
+      border: 3px solid var(--gold);
+      border-radius: 15px;
+      padding: 25px 40px;
+      text-align: center;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .purchase-success.show {
+      animation: purchaseShow 1.5s ease forwards;
+    }
+
+    @keyframes purchaseShow {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+      20% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+      40% { transform: translate(-50%, -50%) scale(1); }
+      80% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    /* 警告 */
+    .warning-toast {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(139, 0, 0, 0.9);
+      border: 2px solid var(--gold);
+      border-radius: 10px;
+      padding: 12px 25px;
+      z-index: 1000;
+      opacity: 0;
+      transition: all 0.3s ease;
+    }
+
+    .warning-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* 滚动条 */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-dark); }
+    ::-webkit-scrollbar-thumb { background: var(--gold-dark); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--gold); }
+
+    .empty-inventory {
+      text-align: center;
+      padding: 15px;
+      color: rgba(245, 230, 211, 0.5);
+      font-size: 11px;
+      grid-column: span 3;
+    }
+
+    /* 交易记录展开按钮 */
+    .stock-record-btn {
+      background: none;
+      border: 1px solid var(--gold-dark);
+      border-radius: 4px;
+      padding: 3px 6px;
+      cursor: pointer;
+      font-size: 12px;
+      transition: all 0.2s;
+      color: var(--gold);
+    }
+
+    .stock-record-btn:hover {
+      background: rgba(255, 215, 0, 0.2);
+      transform: scale(1.1);
+    }
+
+    .stock-record-btn.has-records {
+      border-color: var(--gold);
+      background: rgba(255, 215, 0, 0.1);
+    }
+
+    /* 交易记录面板 */
+    .trade-detail-panel {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease;
+      background: rgba(0, 0, 0, 0.4);
+      border-radius: 0 0 8px 8px;
+      margin-top: 0;
+    }
+
+    .trade-detail-panel.open {
+      max-height: 300px;
+    }
+
+    .trade-detail-content {
+      padding: 10px;
+    }
+
+    .trade-detail-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--gold-dark);
+    }
+
+    .trade-detail-title {
+      font-size: 12px;
+      color: var(--gold);
+      font-weight: bold;
+    }
+
+    .trade-stat {
+      font-size: 10px;
+      color: rgba(245, 230, 211, 0.8);
+    }
+
+    .trade-stat.profit { color: #27AE60; }
+    .trade-stat.loss { color: #E74C3C; }
+
+    .trade-record-list {
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    .trade-record-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 8px;
+      border-radius: 4px;
+      margin-bottom: 4px;
+      font-size: 11px;
+      background: rgba(0, 0, 0, 0.3);
+    }
+
+    .trade-record-item.buy {
+      border-left: 3px solid #E74C3C;
+    }
+
+    .trade-record-item.sell {
+      border-left: 3px solid #27AE60;
+    }
+
+    .trade-record-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .trade-type-badge {
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-size: 10px;
+      font-weight: bold;
+    }
+
+    .trade-type-badge.buy {
+      background: rgba(231, 76, 60, 0.3);
+      color: #E74C3C;
+    }
+
+    .trade-type-badge.sell {
+      background: rgba(39, 174, 96, 0.3);
+      color: #27AE60;
+    }
+
+    .trade-record-right {
+      text-align: right;
+      color: rgba(245, 230, 211, 0.8);
+    }
+
+    .trade-record-price {
+      font-weight: bold;
+      color: var(--gold);
+    }
+
+    .trade-record-total {
+      font-size: 10px;
+      color: rgba(245, 230, 211, 0.6);
+    }
+
+    .trade-record-profit {
+      font-size: 10px;
+      font-weight: bold;
+    }
+
+    .trade-record-profit.positive { color: #27AE60; }
+    .trade-record-profit.negative { color: #E74C3C; }
+
+    .trade-no-records {
+      text-align: center;
+      padding: 20px;
+      color: rgba(245, 230, 211, 0.5);
+      font-size: 11px;
+    }
+
+    .trade-close-btn {
+      background: rgba(139, 0, 0, 0.5);
+      border: 1px solid var(--gold-dark);
+      border-radius: 4px;
+      padding: 3px 8px;
+      cursor: pointer;
+      font-size: 10px;
+      color: rgba(245, 230, 211, 0.8);
+      transition: all 0.2s;
+    }
+
+    .trade-close-btn:hover {
+      background: rgba(139, 0, 0, 0.8);
+      color: var(--gold);
+    }
+
+    /* 奕冰乱斗按钮 */
+    .battle-btn {
+      background: linear-gradient(135deg, #8B0000 0%, #5C0000 100%);
+      border: 2px solid var(--gold);
+      border-radius: 20px;
+      padding: 8px 18px;
+      color: var(--gold);
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .battle-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+      background: linear-gradient(135deg, #A00000 0%, #700000 100%);
+    }
+
+    /* 视图切换 */
+    .view-mask { display: none; }
+    .view-mask.active { display: flex; }
+    .main-view { display: flex; }
+    .main-view.hidden { display: none; }
+
+    /* 乱斗模式样式 */
+    .battle-view {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100vh;
+      background: linear-gradient(135deg, #1a0a0a 0%, #2d1515 50%, #1a0a0a 100%);
+      z-index: 10000;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .battle-header {
+      background: linear-gradient(180deg, #5C0000 0%, #8B0000 100%);
+      padding: 12px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3px solid #FFD700;
+      flex-shrink: 0;
+    }
+
+    .battle-header-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .battle-title {
+      font-size: 24px;
+      color: #FFD700;
+      font-weight: bold;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+    }
+
+    .battle-gold-bar {
+      background: transparent;
+      padding: 4px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .battle-gold-icon { font-size: 20px; }
+
+    .battle-gold-value {
+      font-size: 22px;
+      color: #FFD700;
+      font-weight: bold;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
+      min-width: 100px;
+    }
+
+    .battle-time-bar {
+      background: transparent;
+      padding: 4px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      color: rgba(245, 230, 211, 0.85);
+      letter-spacing: 1px;
+    }
+
+    .battle-back-btn {
+      background: linear-gradient(135deg, #8B0000 0%, #5C0000 100%);
+      border: 2px solid #FFD700;
+      border-radius: 20px;
+      padding: 8px 18px;
+      color: #FFD700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .battle-back-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+    }
+
+    .battle-main {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      height: calc(100vh - 10px); /* 固定高度 = 视口 - header */
+      overflow: hidden;
+    }
+
+    /* 左侧角色面板 */
+    .battle-char-panel {
+      width: 290px;
+      flex-shrink: 0;
+      height: 100%;
+      background: #2d1515;
+      border-right: 3px solid #DAA520;
+      border-bottom: 2px solid #DAA520;
+      border-bottom-right-radius: 15px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    /* 右侧内容区域 */
+    .battle-content {
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      height: 100%;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .battle-char-title {
+      font-size: 20px;
+      color: #FFD700;
+      text-align: center;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+    }
+
+    .battle-char-display {
+      width: 120px;
+      height: 120px;
+      margin: 0 auto;
+      background: rgba(0,0,0,0.3);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 60px;
+      border: 3px solid #FFD700;
+    }
+
+    .battle-char-stats {
+      background: rgba(0,0,0,0.3);
+      padding: 15px;
+      border-radius: 10px;
+    }
+
+    .battle-stat-row {
+      display: flex;
+      align-items: center;
+      margin: 8px 0;
+      gap: 10px;
+    }
+
+    .battle-stat-name {
+      width: 70px;
+      font-size: 14px;
+    }
+
+    .battle-stat-bar {
+      flex: 1;
+      height: 12px;
+      background: rgba(0,0,0,0.5);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .battle-stat-fill {
+      height: 100%;
+      border-radius: 6px;
+      transition: width 0.3s;
+    }
+
+    .battle-stat-fill.hp { background: linear-gradient(90deg, #E74C3C, #C0392B); }
+    .battle-stat-fill.atk { background: linear-gradient(90deg, #E67E22, #D35400); }
+    .battle-stat-fill.def { background: linear-gradient(90deg, #3498DB, #2980B9); }
+    .battle-stat-fill.spd { background: linear-gradient(90deg, #2ECC71, #27AE60); }
+
+    .battle-stat-num {
+      width: 60px;
+      text-align: right;
+      font-size: 12px;
+      color: #FFD700;
+    }
+
+    /* 乱斗内容区 */
+    .battle-content {
+      flex: 1;
+      padding: 15px;
+      overflow-y: auto;
+    }
+
+    .battle-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .battle-tab-btn {
+      flex: 1;
+      padding: 12px;
+      background: rgba(139, 0, 0, 0.5);
+      border: 2px solid #DAA520;
+      border-radius: 10px;
+      color: #F5E6D3;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .battle-tab-btn:hover,
+    .battle-tab-btn.active {
+      background: rgba(139, 0, 0, 0.8);
+      border-color: #FFD700;
+      color: #FFD700;
+    }
+
+    .battle-tab-content {
+      display: none;
+      background: rgba(0,0,0,0.3);
+      padding: 15px;
+      border-radius: 10px;
+      border: 2px solid #DAA520;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      flex-direction: column;
+    }
+
+    .battle-tab-content.active { display: flex; }
+
+    .battle-section-title {
+      font-size: 16px;
+      color: #FFD700;
+      margin-bottom: 15px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #DAA520;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .equip-view-toggle {
+      display: flex;
+      gap: 5px;
+    }
+
+    .equip-toggle-btn {
+      padding: 6px 12px;
+      background: rgba(139, 0, 0, 0.4);
+      border: 1px solid #DAA520;
+      border-radius: 15px;
+      color: #F5E6D3;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .equip-toggle-btn:hover {
+      background: rgba(139, 0, 0, 0.7);
+    }
+
+    .equip-toggle-btn.active {
+      background: rgba(139, 0, 0, 0.8);
+      color: #FFD700;
+      border-color: #FFD700;
+    }
+
+    /* 商品卡片 */
+    .battle-item-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 12px;
+      flex: 1;
+      overflow-y: auto;
+      padding-right: 8px;
+      align-content: start;
+    }
+
+    /* 滚动条样式 */
+    .battle-item-grid::-webkit-scrollbar {
+      width: 6px;
+    }
+    .battle-item-grid::-webkit-scrollbar-track {
+      background: #2d1515;
+      border-radius: 3px;
+    }
+    .battle-item-grid::-webkit-scrollbar-thumb {
+      background: #DAA520;
+      border-radius: 3px;
+    }
+    .battle-item-grid::-webkit-scrollbar-thumb:hover {
+      background: #FFD700;
+    }
+
+    /* 头像商店样式 */
+    .avatar-shop-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 15px;
+      padding: 10px;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .avatar-card {
+      background: linear-gradient(135deg, #3d2020 0%, #2d1515 100%);
+      border: 2px solid #DAA520;
+      border-radius: 12px;
+      padding: 15px;
+      text-align: center;
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+
+    .avatar-card:hover {
+      border-color: #FFD700;
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(218, 165, 32, 0.3);
+    }
+
+    .avatar-card.owned {
+      border-color: #4CAF50;
+      background: linear-gradient(135deg, #1d3020 0%, #152015 100%);
+    }
+
+    .avatar-card.equipped {
+      border-color: #2196F3;
+      background: linear-gradient(135deg, #1d2535 0%, #151a25 100%);
+      box-shadow: 0 0 15px rgba(33, 150, 243, 0.4);
+    }
+
+    .avatar-emoji {
+      font-size: 50px;
+      margin-bottom: 10px;
+    }
+
+    .avatar-name {
+      color: #F5E6D3;
+      font-size: 14px;
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+
+    .avatar-desc {
+      color: #888;
+      font-size: 11px;
+      margin-bottom: 10px;
+    }
+
+    .avatar-price {
+      color: #FFD700;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .avatar-owned-badge {
+      color: #4CAF50;
+      font-size: 12px;
+    }
+
+    .avatar-equipped-badge {
+      color: #2196F3;
+      font-size: 12px;
+    }
+
+    /* 背包样式 */
+    .bag-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .bag-tab-btn {
+      flex: 1;
+      padding: 10px 15px;
+      background: linear-gradient(135deg, #3d2020 0%, #2d1515 100%);
+      border: 2px solid #DAA520;
+      border-radius: 8px;
+      color: #F5E6D3;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .bag-tab-btn:hover {
+      border-color: #FFD700;
+      background: linear-gradient(135deg, #4d2525 0%, #3d2020 100%);
+    }
+
+    .bag-tab-btn.active {
+      background: linear-gradient(135deg, #5C0000 0%, #8B0000 100%);
+      border-color: #FFD700;
+      color: #FFD700;
+    }
+
+    .bag-content {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: calc(100vh - 300px);
+      overflow-y: auto;
+      padding-right: 5px;
+    }
+
+    .bag-content::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .bag-content::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 3px;
+    }
+
+    .bag-content::-webkit-scrollbar-thumb {
+      background: #DAA520;
+      border-radius: 3px;
+    }
+
+    .bag-content::-webkit-scrollbar-thumb:hover {
+      background: #FFD700;
+    }
+
+    .bag-item-card {
+      background: linear-gradient(135deg, #3d2020 0%, #2d1515 100%);
+      border: 2px solid #DAA520;
+      border-radius: 10px;
+      padding: 12px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .bag-item-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(255, 215, 0, 0.2);
+      border-color: #FFD700;
+    }
+
+    .bag-item-card.practice-0 {
+      opacity: 0.6;
+      border-color: #666;
+    }
+
+    .bag-item-card.equipped {
+      border-color: #2ECC71;
+      background: linear-gradient(135deg, #2d3520 0%, #1d2515 100%);
+    }
+
+    /* 背包品质分组 */
+    .bag-quality-section {
+      margin-bottom: 10px;
+    }
+
+    .bag-quality-header {
+      margin-bottom: 10px;
+    }
+
+    .bag-items-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .bag-item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .bag-item-name {
+      font-size: 16px;
+      color: #FFD700;
+      font-weight: bold;
+    }
+
+    .bag-item-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .bag-btn {
+      padding: 5px 12px;
+      border: 1px solid #DAA520;
+      border-radius: 5px;
+      background: linear-gradient(135deg, #5C0000 0%, #8B0000 100%);
+      color: #FFD700;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .bag-btn:hover {
+      background: linear-gradient(135deg, #7C1010 0%, #AB2020 100%);
+      border-color: #FFD700;
+    }
+
+    .bag-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .bag-progress-bar {
+      height: 8px;
+      background: #1a0a0a;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .bag-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #2ECC71, #27AE60);
+      transition: width 0.3s;
+    }
+
+    .bag-progress-fill.practicing {
+      background: linear-gradient(90deg, #FFD700, #FFA500);
+      animation: practicePulse 1s infinite;
+    }
+
+    @keyframes practicePulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+
+    .bag-stats-row {
+      display: flex;
+      gap: 15px;
+      font-size: 12px;
+      color: #aaa;
+      margin-top: 5px;
+    }
+
+    .bag-stats-row span {
+      color: #F5E6D3;
+    }
+
+    .practice-timer {
+      font-size: 12px;
+      color: #FFD700;
+      text-align: center;
+      margin-top: 5px;
+    }
+
+    /* 武功替换晃动动画 */
+    @keyframes martialShake {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      25% { transform: translateX(-3px) rotate(-5deg); }
+      75% { transform: translateX(3px) rotate(5deg); }
+    }
+
+    .martial-shake {
+      animation: martialShake 0.1s infinite;
+    }
+
+    /* 角色面板武功栏 */
+    .battle-martial-section {
+      margin-top: 15px;
+      padding-top: 15px;
+      border-top: 2px solid #DAA520;
+    }
+
+    .battle-martial-title {
+      color: #FFD700;
+      text-align: center;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+
+    .battle-martial-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+    }
+
+    .battle-martial-slot {
+      aspect-ratio: 1;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid #555;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .battle-martial-slot:hover {
+      border-color: #FFD700;
+      background: rgba(255, 215, 0, 0.1);
+    }
+
+    .battle-martial-slot.empty {
+      opacity: 0.4;
+    }
+
+    .battle-martial-slot.can-replace {
+      animation: martialShake 0.15s infinite;
+      border-color: #E74C3C;
+    }
+
+    .battle-martial-slot .martial-count {
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      font-size: 10px;
+      color: #FFD700;
+      background: rgba(0, 0, 0, 0.7);
+      padding: 1px 3px;
+      border-radius: 3px;
+    }
+
+    .battle-item-card {
+      background: linear-gradient(135deg, #3d2020 0%, #2d1515 100%);
+      border: 2px solid #DAA520;
+      border-radius: 10px;
+      padding: 12px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .battle-item-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(255, 215, 0, 0.2);
+      border-color: #FFD700;
+    }
+
+    .battle-item-card.owned {
+      background: linear-gradient(135deg, #1d4020 0%, #153020 100%);
+      border-color: #2ECC71;
+    }
+
+    .battle-item-emoji { font-size: 28px; text-align: center; margin-bottom: 5px; }
+    .battle-item-name { font-size: 13px; color: #F5E6D3; text-align: center; margin-bottom: 5px; }
+    .battle-item-quality { font-size: 11px; text-align: center; margin-bottom: 5px; }
+    .battle-item-price { font-size: 14px; color: #FFD700; text-align: center; }
+    .battle-item-stats { font-size: 11px; color: #aaa; text-align: center; margin-top: 5px; }
+
+    .quality-common { color: #888; }
+    .quality-uncommon { color: #2ECC71; }
+    .quality-rare { color: #3498DB; }
+    .quality-epic { color: #9B59B6; }
+    .quality-legendary { color: #E67E22; }
+    .quality-mythic { color: #E74C3C; }
+    .quality-ascended { color: #FFD700; }
+    .quality-rainbow { 
+      background: linear-gradient(90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: rainbow 2s linear infinite;
+    }
+
+    @keyframes rainbow {
+      0% { filter: hue-rotate(0deg); }
+      100% { filter: hue-rotate(360deg); }
+    }
+
+    /* 副本关卡区 */
+    .dungeon-section {
+      background: linear-gradient(135deg, rgba(139,0,0,0.3) 0%, rgba(92,0,0,0.3) 100%);
+      border: 2px solid #FFD700;
+      border-radius: 15px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .dungeon-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .dungeon-title {
+      font-size: 18px;
+      color: #FFD700;
+      font-weight: bold;
+    }
+
+    .dungeon-level {
+      font-size: 20px;
+      color: #E74C3C;
+      font-weight: bold;
+    }
+
+    .dungeon-progress {
+      width: 100%;
+      height: 8px;
+      background: rgba(0,0,0,0.5);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 15px;
+    }
+
+    .dungeon-progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #8B0000, #E74C3C, #FFD700);
+      transition: width 0.3s;
+    }
+
+    .dungeon-info {
+      text-align: center;
+      color: #F5E6D3;
+      font-size: 14px;
+      margin-bottom: 15px;
+    }
+
+    .dungeon-start-btn {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, #8B0000 0%, #5C0000 100%);
+      border: 2px solid #FFD700;
+      border-radius: 10px;
+      color: #FFD700;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .dungeon-start-btn:hover {
+      transform: scale(1.02);
+      box-shadow: 0 0 20px rgba(255, 215, 0, 0.4);
+    }
+
+    .dungeon-start-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* 突发事件区 */
+    .event-section {
+      background: rgba(0,0,0,0.3);
+      border: 2px solid #DAA520;
+      border-radius: 15px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .event-header {
+      margin-bottom: 15px;
+    }
+
+    .event-title {
+      font-size: 16px;
+      color: #FFD700;
+      font-weight: bold;
+    }
+
+    /* 战斗事件区 */
+    .battle-event-section {
+      text-align: center;
+      padding: 20px;
+    }
+
+    .battle-timer {
+      font-size: 16px;
+      color: #E74C3C;
+      margin-bottom: 15px;
+    }
+
+    .battle-event-desc {
+      font-size: 14px;
+      color: #F5E6D3;
+      padding: 15px;
+      background: rgba(0,0,0,0.3);
+      border-radius: 10px;
+      margin-bottom: 15px;
+    }
+
+    /* 战斗动画遮罩 */
+    .battle-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.9);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      z-index: 2000;
+    }
+
+    .battle-overlay.active { display: flex; }
+
+    .battle-arena {
+      display: flex;
+      gap: 200px;
+      align-items: center;
+      margin-bottom: 40px;
+    }
+
+    .battle-fighter {
+      text-align: center;
+    }
+
+    .battle-fighter-emoji {
+      font-size: 80px;
+      animation: bounce 0.5s ease-in-out infinite alternate;
+    }
+
+    .battle-fighter-name {
+      font-size: 18px;
+      color: #FFD700;
+      margin-top: 10px;
+    }
+
+    .battle-fighter-hp {
+      width: 150px;
+      height: 15px;
+      background: rgba(0,0,0,0.5);
+      border-radius: 8px;
+      margin-top: 10px;
+      overflow: hidden;
+    }
+
+    .battle-fighter-hp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #E74C3C, #C0392B);
+      transition: width 0.3s;
+    }
+
+    @keyframes bounce {
+      from { transform: translateY(0); }
+      to { transform: translateY(-20px); }
+    }
+
+    /* 普通攻击动画 - 快速撞击 */
+    @keyframes attack-right {
+      0%   { transform: translateX(0) scale(1); filter: brightness(1); }
+      20%  { transform: translateX(30px) scale(1.1); filter: brightness(1.2); }
+      45%  { transform: translateX(140px) scale(1.3); filter: brightness(1.5); box-shadow: 0 0 30px rgba(255,100,0,0.8); }
+      70%  { transform: translateX(80px) scale(1.1); }
+      100% { transform: translateX(0) scale(1); filter: brightness(1); }
+    }
+    @keyframes attack-left {
+      0%   { transform: translateX(0) scale(1); filter: brightness(1); }
+      20%  { transform: translateX(-30px) scale(1.1); filter: brightness(1.2); }
+      45%  { transform: translateX(-140px) scale(1.3); filter: brightness(1.5); box-shadow: 0 0 30px rgba(255,100,0,0.8); }
+      70%  { transform: translateX(-80px) scale(1.1); }
+      100% { transform: translateX(0) scale(1); filter: brightness(1); }
+    }
+
+    .player-attacking {
+      animation: attack-right 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      z-index: 10;
+    }
+    .enemy-attacking {
+      animation: attack-left 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      z-index: 10;
+    }
+
+    /* 被攻击者受击抖动 */
+    @keyframes hit-shake {
+      0%   { transform: translateX(0); filter: brightness(1); }
+      20%  { transform: translateX(-25px) rotate(-5deg); filter: brightness(2) hue-rotate(-20deg); }
+      40%  { transform: translateX(20px) rotate(5deg); filter: brightness(1.5); }
+      60%  { transform: translateX(-15px) rotate(-3deg); }
+      80%  { transform: translateX(10px) rotate(2deg); }
+      100% { transform: translateX(0); filter: brightness(1); }
+    }
+    .player-hit { animation: hit-shake 0.4s ease-out; }
+    .enemy-hit { animation: hit-shake 0.4s ease-out; }
+
+    /* 技能攻击旋转动画 - 自转+撞击 */
+    @keyframes spin-attack-right {
+      0%   { transform: translateX(0) rotate(0deg) scale(1); filter: brightness(1); }
+      15%  { transform: translateX(40px) rotate(180deg) scale(1.15); filter: brightness(1.3); }
+      35%  { transform: translateX(100px) rotate(360deg) scale(1.25); filter: brightness(1.6); box-shadow: 0 0 50px rgba(255,50,0,0.9), 0 0 80px rgba(255,150,0,0.6); }
+      50%  { transform: translateX(160px) rotate(720deg) scale(1.4); filter: brightness(2) hue-rotate(30deg); box-shadow: 0 0 60px rgba(255,100,0,1), 0 0 100px rgba(255,200,0,0.8); }
+      70%  { transform: translateX(100px) rotate(900deg) scale(1.2); }
+      85%  { transform: translateX(50px) rotate(1000deg) scale(1.1); }
+      100% { transform: translateX(0) rotate(1080deg) scale(1); filter: brightness(1); }
+    }
+    @keyframes spin-attack-left {
+      0%   { transform: translateX(0) rotate(0deg) scale(1); filter: brightness(1); }
+      15%  { transform: translateX(-40px) rotate(-180deg) scale(1.15); filter: brightness(1.3); }
+      35%  { transform: translateX(-100px) rotate(-360deg) scale(1.25); filter: brightness(1.6); box-shadow: 0 0 50px rgba(255,50,0,0.9), 0 0 80px rgba(255,150,0,0.6); }
+      50%  { transform: translateX(-160px) rotate(-720deg) scale(1.4); filter: brightness(2) hue-rotate(-30deg); box-shadow: 0 0 60px rgba(255,100,0,1), 0 0 100px rgba(255,200,0,0.8); }
+      70%  { transform: translateX(-100px) rotate(-900deg) scale(1.2); }
+      85%  { transform: translateX(-50px) rotate(-1000deg) scale(1.1); }
+      100% { transform: translateX(0) rotate(-1080deg) scale(1); filter: brightness(1); }
+    }
+
+    .player-skill-attacking {
+      animation: spin-attack-right 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      z-index: 10;
+    }
+    .enemy-skill-attacking {
+      animation: spin-attack-left 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      z-index: 10;
+    }
+
+    /* 技能特效光环 */
+    .skill-glow {
+      position: absolute;
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,200,0,0.6) 0%, rgba(255,100,0,0.3) 50%, transparent 70%);
+      animation: skill-glow-pulse 0.5s ease-out forwards;
+      pointer-events: none;
+    }
+    @keyframes skill-glow-pulse {
+      0%   { transform: scale(0.5); opacity: 0; }
+      50%  { transform: scale(1.5); opacity: 1; }
+      100% { transform: scale(2); opacity: 0; }
+    }
+
+    .battle-log {
+      width: 500px;
+      max-height: 200px;
+      overflow-y: auto;
+      background: rgba(0,0,0,0.5);
+      border-radius: 10px;
+      padding: 15px;
+      margin-bottom: 30px;
+      text-align: center;
+    }
+
+    .battle-log-text {
+      font-size: 14px;
+      color: #F5E6D3;
+      margin: 5px 0;
+    }
+
+    .battle-result {
+      font-size: 28px;
+      font-weight: bold;
+      color: #FFD700;
+      display: none;
+    }
+
+    .battle-result.show { display: block; }
+
+    /* 已装备区域 */
+    .battle-equip-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .battle-equip-slot {
+      aspect-ratio: 1;
+      background: rgba(0,0,0,0.3);
+      border: 2px solid #555;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+
+    .battle-equip-slot.filled {
+      border-color: #FFD700;
+      background: rgba(139, 0, 0, 0.3);
+    }
+
+    /* 通知 */
+    .notification {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, #3d2020 0%, #2d1515 100%);
+      border: 2px solid #FFD700;
+      border-radius: 15px;
+      padding: 15px 30px;
+      z-index: 3000;
+      opacity: 0;
+      transition: opacity 0.3s;
+      text-align: center;
+    }
+
+    .notification.show { opacity: 1; }
+    .notif-title { font-size: 16px; color: #FFD700; font-weight: bold; }
+    .notif-content { font-size: 13px; margin-top: 5px; }
+
+    /* 战斗事件弹窗 */
+    .battle-event-popup {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 1500;
+    }
+
+    .battle-event-popup.show { display: flex; }
+
+    .battle-popup-content {
+      background: linear-gradient(135deg, #2d1515 0%, #5C0000 100%);
+      border: 3px solid #FFD700;
+      border-radius: 20px;
+      padding: 30px 40px;
+      max-width: 500px;
+      text-align: center;
+      animation: popupIn 0.3s ease;
+    }
+
+    @keyframes popupIn {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .battle-popup-title {
+      font-size: 22px;
+      color: #FFD700;
+      font-weight: bold;
+      margin-bottom: 20px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+    }
+
+    .battle-popup-desc {
+      font-size: 16px;
+      color: #F5E6D3;
+      line-height: 1.6;
+      margin-bottom: 25px;
+      padding: 15px;
+      background: rgba(0,0,0,0.3);
+      border-radius: 10px;
+    }
+
+    .battle-popup-btn {
+      background: linear-gradient(135deg, #8B0000 0%, #5C0000 100%);
+      border: 2px solid #FFD700;
+      border-radius: 25px;
+      padding: 12px 40px;
+      color: #FFD700;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .battle-popup-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+    }
+
+    .battle-popup-btn-group {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .battle-popup-close-btn {
+      background: linear-gradient(135deg, #444 0%, #222 100%);
+      border: 2px solid #888;
+      border-radius: 25px;
+      color: #ccc;
+      font-size: 16px;
+      padding: 12px 25px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.3s;
+    }
+
+    .battle-popup-close-btn:hover {
+      background: linear-gradient(135deg, #555 0%, #333 100%);
+      border-color: #aaa;
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <!-- 顶部状态栏 -->
+  <header class="header">
+    <h1 class="game-title">🎋 奕冰木鱼 🎋</h1>
+    <div class="time-display" id="time-display">2026年04月18日 星期六 23:11:05</div>
+    <div class="status-bar">
+      <button class="battle-btn" id="battle-btn">⚔️ 奕冰乱斗</button>
+      <div class="status-item">
+        <span class="status-icon">💰</span>
+        <div>
+          <div class="status-label">我的金币</div>
+          <div class="status-value" id="user-gold">0</div>
+        </div>
+      </div>
+      <div class="status-item">
+        <span class="status-icon">🏦</span>
+        <div>
+          <div class="status-label">银行金币</div>
+          <div class="status-value" id="bank-gold-display">0</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主内容区 -->
+  <main class="main-container">
+    <!-- 左侧商城 -->
+    <aside class="shop-panel">
+      <div class="panel-header">
+        <h2 class="panel-title">🏮 奕冰购物城 🏮</h2>
+        <p class="panel-subtitle">每笔消费 20% 税收充入银行</p>
+      </div>
+      <div class="category-list" id="shop-content"></div>
+    </aside>
+
+    <!-- 中间农田 -->
+    <section class="game-area">
+      <div class="farm-container">
+        <div class="farm" id="farm">
+          <div class="farm-content">
+            <div class="farm-emoji">🌾</div>
+            <div class="farm-hint">点击农田 · 收获金币</div>
+          </div>
+        </div>
+      </div>
+      <div class="automation-status" id="automation-status">⚡ 自动化：0 金币/秒</div>
+    </section>
+
+    <!-- 右侧银行 -->
+    <aside class="bank-panel">
+      <div class="bank-header">
+        <div class="bank-emoji">🏛️</div>
+        <div class="bank-name">奕冰银行</div>
+        <div class="bank-manager">行长：奕冰</div>
+      </div>
+
+      <div class="bank-balance">
+        <div class="balance-label">银行储备</div>
+        <div class="balance-value" id="bank-balance">0</div>
+      </div>
+
+      <div class="bank-info">
+        <div class="info-title">📊 奕冰购物城</div>
+        <div class="info-item"><span>购物城收入</span><span class="info-value" id="shop-income">0</span></div>
+      </div>
+
+      <div class="bank-tip">
+        <div class="tip-title">💡 银行机制</div>
+        <p>• 每次点击/自动化金币从银行扣除</p>
+        <p>• 购物税的 20% 注入银行</p>
+        <p>• 每分钟自动增加 10000 储备金</p>
+        <p>• 每日 00:00 自动增加 200000 储备金</p>
+        <p>• 银行余额不足时金币获取暂停</p>
+      </div>
+
+      <div class="inventory-section">
+        <div class="inventory-title">🎒 我的背包</div>
+        <div class="total-value-row">
+          <span class="total-value-label">总价值：</span>
+          <span class="total-value" id="total-value">0</span>
+          <span class="bonus-ratio">（+<span id="bonus-y">0</span>/次）</span>
+        </div>
+        <div class="inventory-grid" id="inventory-grid">
+          <div class="empty-inventory">空空如也</div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- 底部股份交易区 -->
+  <footer class="footer-panel">
+    <div class="share-section">
+      <span class="share-title">📈 股份交易</span>
+      <div class="share-info">
+        <div class="share-item">
+          <span class="share-label">我的股份：</span>
+          <span class="share-value" id="my-shares">0%</span>
+        </div>
+        <div class="share-item">
+          <span class="share-label">股价：</span>
+          <span class="share-value">10000 金币 / 0.1%</span>
+        </div>
+      </div>
+    </div>
+    <div class="share-trade">
+      <span class="share-price">每持有一股每日分红 = 购物城收入 × 股份占比</span>
+      <button class="buy-share-btn" id="buy-share-btn">购买股份</button>
+    </div>
+  </footer>
+
+  <!-- 通知 -->
+  <div class="notification" id="notification">
+    <div class="notif-emoji">🎁</div>
+    <div class="notif-title" id="notif-title">每日储备金到账！</div>
+    <div class="notif-content" id="notif-content">奕冰银行获得 +1000 金币</div>
+  </div>
+
+  <!-- 购买成功 -->
+  <div class="purchase-success" id="purchase-success">
+    <div class="notif-emoji" id="purchase-emoji">🎉</div>
+    <div class="notif-title" id="purchase-title">购买成功！</div>
+    <div class="notif-content" id="purchase-content">-100 金币 (含 -20 税)</div>
+  </div>
+
+  <!-- 警告 -->
+  <div class="warning-toast" id="warning-toast">银行金币不足！</div>
+
+  <script>
+    // ============ 商城商品数据 ============
+    const shopData = {
+      furniture: {
+        name: '🛋️ 家具区',
+        items: [
+          { id: 'furn_sofa', name: '真皮沙发', price: 3000, emoji: '🛋️' },
+          { id: 'furn_bed', name: '双人床', price: 2500, emoji: '🛏️' },
+          { id: 'furn_wardrobe', name: '实木衣柜', price: 1200, emoji: '👔' },
+          { id: 'furn_desk', name: '书桌椅', price: 800, emoji: '📖' },
+          { id: 'furn_table', name: '餐桌套装', price: 1500, emoji: '🍽️' },
+          { id: 'furn_chair', name: '餐椅', price: 200, emoji: '🪑' }
+        ]
+      },
+      digital: {
+        name: '📱 数码区',
+        items: [
+          { id: 'dig_phone', name: '智能手机', price: 5000, emoji: '📱' },
+          { id: 'dig_laptop', name: '笔记本电脑', price: 8000, emoji: '💻' },
+          { id: 'dig_tablet', name: '平板电脑', price: 3000, emoji: '📲' },
+          { id: 'dig_earphone', name: '无线耳机', price: 500, emoji: '🎧' },
+          { id: 'dig_mouse', name: '无线鼠标', price: 100, emoji: '🖱️' },
+          { id: 'dig_keyboard', name: '机械键盘', price: 300, emoji: '⌨️' }
+        ]
+      },
+      daily: {
+        name: '🧴 日用品区',
+        items: [
+          { id: 'daily_shampoo', name: '洗发水', price: 50, emoji: '🧴' },
+          { id: 'daily_soap', name: '沐浴露', price: 45, emoji: '🧼' },
+          { id: 'daily_toothpaste', name: '牙膏', price: 25, emoji: '🪥' },
+          { id: 'daily_towel', name: '毛巾', price: 30, emoji: '🧣' },
+          { id: 'daily_detergent', name: '洗衣液', price: 40, emoji: '🧴' },
+          { id: 'daily_tissue', name: '抽纸', price: 15, emoji: '📄' }
+        ]
+      },
+      imported: {
+        name: '🌍 进口区',
+        items: [
+          { id: 'imp_rice', name: '日本大米', price: 200, emoji: '🍚' },
+          { id: 'imp_wine', name: '法国红酒', price: 800, emoji: '🍷' },
+          { id: 'imp_chocolate', name: '瑞士巧克力', price: 150, emoji: '🍫' },
+          { id: 'imp_milk', name: '澳洲奶粉', price: 400, emoji: '🥛' },
+          { id: 'imp_pasta', name: '意大利面', price: 80, emoji: '🍝' },
+          { id: 'imp_cosmetic', name: '韩国化妆品', price: 600, emoji: '💄' }
+        ]
+      },
+      snacks: {
+        name: '🍫 零食区',
+        items: [
+          { id: 'snack_chips', name: '薯片', price: 15, emoji: '🍟' },
+          { id: 'snack_biscuit', name: '饼干', price: 20, emoji: '🍪' },
+          { id: 'snack_nuts', name: '坚果礼盒', price: 50, emoji: '🥜' },
+          { id: 'snack_choco', name: '巧克力', price: 30, emoji: '🍫' },
+          { id: 'snack_candy', name: '糖果', price: 10, emoji: '🍬' },
+          { id: 'snack_icecream', name: '冰淇淋', price: 25, emoji: '🍦' }
+        ]
+      },
+      drinks: {
+        name: '🥤 饮品区',
+        items: [
+          { id: 'drink_cola', name: '可乐', price: 8, emoji: '🥤' },
+          { id: 'drink_water', name: '矿泉水', price: 5, emoji: '💧' },
+          { id: 'drink_tea', name: '奶茶', price: 25, emoji: '🧋' },
+          { id: 'drink_coffee', name: '咖啡', price: 35, emoji: '☕' },
+          { id: 'drink_juice', name: '果汁', price: 15, emoji: '🧃' },
+          { id: 'drink_milk', name: '纯牛奶', price: 12, emoji: '🥛' }
+        ]
+      },
+      decorations: {
+        name: '🎐 装饰区',
+        items: [
+          { id: 'deco_lantern', name: '红灯笼', price: 80, emoji: '🏮' },
+          { id: 'deco_banner', name: '锦旗', price: 150, emoji: '🚩' },
+          { id: 'deco_bonsai', name: '盆栽盆景', price: 250, emoji: '🎍' },
+          { id: 'deco_zhong', name: '青铜钟', price: 800, emoji: '🔔' },
+          { id: 'deco_pillar', name: '雕龙柱', price: 1500, emoji: '🏛️' },
+          { id: 'deco_fountain', name: '玉石喷泉', price: 3000, emoji: '⛲' }
+        ]
+      },
+      special: {
+        name: '✨ 珍品区',
+        items: [
+          { id: 'spec_jade', name: '翡翠白菜', price: 1000, emoji: '🥬' },
+          { id: 'spec_goldfish', name: '金鳞锦鲤', price: 2000, emoji: '🐟' },
+          { id: 'spec_ingot', name: '金元宝', price: 5000, emoji: '💎' },
+          { id: 'spec_ruyi', name: '如意宝杖', price: 8000, emoji: '🪄' },
+          { id: 'spec_pearl', name: '东海明珠', price: 15000, emoji: '🔮' },
+          { id: 'spec_throne', name: '龙椅宝座', price: 50000, emoji: '🪑' }
+        ]
+      },
+      automation: {
+        name: '⚡ 自动化区',
+        items: [
+          { id: 'auto_1', name: '一级自动', price: 1000, emoji: '⚙️', autoLevel: 1 },
+          { id: 'auto_2', name: '二级自动', price: 2000, emoji: '🔧', autoLevel: 2 },
+          { id: 'auto_3', name: '三级自动', price: 5000, emoji: '🔩', autoLevel: 3 },
+          { id: 'auto_4', name: '四级自动', price: 10000, emoji: '⚡', autoLevel: 4 },
+          { id: 'auto_5', name: '五级自动', price: 20000, emoji: '💫', autoLevel: 5 },
+          { id: 'auto_max', name: '满级自动', price: 50000, emoji: '🌟', autoLevel: 6 }
+        ]
+      },
+      luxuryCar: {
+        name: '🏎️ 豪奢座驾',
+        items: [
+          { id: 'luxcar_benz', name: '奔驰轿车', price: 50000, emoji: '🚗' },
+          { id: 'luxcar_bmw', name: '宝马跑车', price: 80000, emoji: '🏎️' },
+          { id: 'luxcar_ferrari', name: '法拉利超跑', price: 200000, emoji: '🚓' },
+          { id: 'luxcar_lambo', name: '兰博基尼', price: 350000, emoji: '🚑' },
+          { id: 'luxcar_rolls', name: '劳斯莱斯', price: 500000, emoji: '🚐' },
+          { id: 'luxcar_pagani', name: '帕加尼限定', price: 800000, emoji: '🚁' }
+        ]
+      },
+      vacation: {
+        name: '🏝️ 度假胜地',
+        items: [
+          { id: 'vac_villa', name: '海边别墅', price: 30000, emoji: '🏠' },
+          { id: 'vac_island', name: '私人海岛', price: 150000, emoji: '🏝️' },
+          { id: 'vac_yacht', name: '豪华游艇', price: 250000, emoji: '⛵' },
+          { id: 'vac_resort', name: '度假庄园', price: 400000, emoji: '🏰' },
+          { id: 'vac_ski', name: '滑雪山庄', price: 300000, emoji: '🏔️' },
+          { id: 'vac_jungle', name: '热带雨林别苑', price: 600000, emoji: '🌴' }
+        ]
+      },
+      collectibles: {
+        name: '💎 至尊典藏',
+        items: [
+          { id: 'coll_painting', name: '名家油画', price: 20000, emoji: '🖼️' },
+          { id: 'coll_watch', name: '百达翡丽', price: 80000, emoji: '⌚' },
+          { id: 'coll_antique', name: '古董花瓶', price: 120000, emoji: '🏺' },
+          { id: 'coll_jewel', name: '皇室珠宝', price: 300000, emoji: '💍' },
+          { id: 'coll_diamond', name: '稀世粉钻', price: 600000, emoji: '💎' },
+          { id: 'coll_mona', name: '蒙娜丽莎复刻', price: 1000000, emoji: '👩‍🎨' }
+        ]
+      },
+      hallOfFame: {
+        name: '🏆 名人堂',
+        items: [
+          { id: 'hof_bronze', name: '铜质奖杯', price: 15000, emoji: '🏅' },
+          { id: 'hof_silver', name: '银质奖杯', price: 40000, emoji: '🥈' },
+          { id: 'hof_gold', name: '金质奖杯', price: 100000, emoji: '🥇' },
+          { id: 'hof_crown', name: '皇冠权杖', price: 250000, emoji: '👑' },
+          { id: 'hof_scepter', name: '帝王玉玺', price: 500000, emoji: '🔱' },
+          { id: 'hof_olympia', name: '奥林匹克圣火', price: 800000, emoji: '🔥' }
+        ]
+      }
+    };
+
+    // ============ 股票数据 ============
+    const stocksData = [
+      { id: 'stock_yb', name: '奕冰传媒', emoji: '📺', price: 1000, owned: 0 },
+      { id: 'stock_jl', name: '金龙科技', emoji: '🐉', price: 800, owned: 0 },
+      { id: 'stock_xf', name: '祥云实业', emoji: '☁️', price: 600, owned: 0 },
+      { id: 'stock_hz', name: '红杉资本', emoji: '🌲', price: 1200, owned: 0 },
+      { id: 'stock_bt', name: '碧涛能源', emoji: '🌊', price: 500, owned: 0 }
+    ];
+
+    // 可替换的新股票池
+    const newStockPool = [
+      { id: 'stock_qy', name: '青云科技', emoji: '🚀', price: 700 },
+      { id: 'stock_jm', name: '锦梦家居', emoji: '🏠', price: 550 },
+      { id: 'stock_hl', name: '华联商超', emoji: '🛒', price: 450 },
+      { id: 'stock_ty', name: '天翼通信', emoji: '📡', price: 900 },
+      { id: 'stock_yc', name: '远创软件', emoji: '💻', price: 650 },
+      { id: 'stock_jx', name: '锦绣农业', emoji: '🌾', price: 350 },
+      { id: 'stock_lz', name: '龙珠游戏', emoji: '🎮', price: 850 },
+      { id: 'stock_yk', name: '御康医疗', emoji: '🏥', price: 750 }
+    ];
+
+    // ============ 游戏状态 ============
+    let gameData = {
+      userGold: 0,
+      bankGold: 5000,
+      inventory: [],
+      stats: { totalClicks: 0, totalSpent: 0, totalTax: 0, shopIncome: 0 },
+      lastDailyBonus: null,
+      automation: 0,  // 自动化等级
+      shares: 0,      // 股份（百分比 * 100，例如 5% = 500）
+      lastDividend: null,  // 上次分红日期
+      stocks: JSON.parse(JSON.stringify(stocksData)),  // 股票持仓
+      
+      // ============ 乱斗系统 ============
+      baseStats: { hp: 100, atk: 10, def: 5, spd: 8 },  // 基础属性
+      equipment: {  // 已装备
+        helmet: null, mask: null, chest: null, back: null, belt: null,
+        gloves: null, legs: null, boots: null, sword: null, shield: null
+      },
+      ownedEquip: [], // 已购买的装备ID（背包）
+      // 武功背包（包含修炼进度）
+      martialInventory: [], // { id, type: 'xinfa'|'gongfa', practiceCount: 0, isEquipped: false }
+      // 已装备的武功
+      equippedXinfa: [], // 已装备的心法ID列表（最多3个）
+      equippedGongfa: [], // 已装备的功法ID列表（最多5个）
+      currentEvent: null,  // 当前突发事件
+      eventTimer: 60,      // 突发事件倒计时
+      battleCooldown: {},   // 功法冷却
+      // 武功替换状态
+      martialReplaceMode: null, // null | { sourceId, sourceType }
+      // 修炼进度
+      xinfaPracticeProgress: {}, // { id: practiceCount }
+      // ============ 副本系统 ============
+      dungeonLevel: 1,      // 当前副本关卡(1-100)
+      dungeonMode: false,  // 是否在副本模式
+      currentDungeon: null,  // 当前副本敌人数据
+      // ============ 头像系统 ============
+      currentAvatar: 'avatar_default',  // 当前头像ID
+      ownedAvatars: ['avatar_default']  // 已拥有的头像ID列表
+    };
+    
+    // ============ 头像商店数据 ============
+    const avatarShop = [
+      { id: 'avatar_dragon', emoji: '🐉', name: '神龙侠客', price: 5000, desc: '神龙护体，威震四方' },
+      { id: 'avatar_fox', emoji: '🦊', name: '狐妖剑仙', price: 5000, desc: '狐妖化形，剑术通神' },
+      { id: 'avatar_wolf', emoji: '🐺', name: '狼王战士', price: 5000, desc: '狼王咆哮，战无不胜' },
+      { id: 'avatar_eagle', emoji: '🦅', name: '鹰眼弓手', price: 5000, desc: '鹰眼千里，一箭穿云' },
+      { id: 'avatar_turtle', emoji: '🐢', name: '玄武守护', price: 5000, desc: '玄武神兽，坚不可摧' },
+      { id: 'avatar_phoenix', emoji: '🔥', name: '烈焰使者', price: 5000, desc: '凤凰涅槃，烈焰焚天' },
+      { id: 'avatar_tiger', emoji: '🐯', name: '白虎战魂', price: 5000, desc: '白虎下山，势不可挡' }
+    ];
+
+    let autoInterval = null;
+
+    // ============ 数据持久化 ============
+    function saveData() {
+      localStorage.setItem('yibing-woodfish-data', JSON.stringify(gameData));
+    }
+
+    function loadData() {
+      const saved = localStorage.getItem('yibing-woodfish-data');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        // 合并保存的数据和默认的 battle 属性
+        gameData = {
+          ...gameData,  // 先有默认的 battle 属性
+          ...parsed,     // 再覆盖为保存的值
+          // 确保 battle 相关属性存在
+          baseStats: parsed.baseStats || { hp: 100, atk: 10, def: 5, spd: 8 },
+          equipment: parsed.equipment || { helmet: null, mask: null, chest: null, back: null, belt: null, gloves: null, legs: null, boots: null, sword: null, shield: null },
+          ownedEquip: parsed.ownedEquip || [],
+          currentEvent: parsed.currentEvent || null,
+          eventTimer: parsed.eventTimer !== undefined ? parsed.eventTimer : 60,
+          battleCooldown: parsed.battleCooldown || {},
+          // 副本系统
+          dungeonLevel: parsed.dungeonLevel || 1,
+          dungeonMode: parsed.dungeonMode || false,
+          currentDungeon: parsed.currentDungeon || null,
+          // 新字段默认值
+          martialInventory: parsed.martialInventory || [],
+          equippedXinfa: parsed.equippedXinfa || [],
+          equippedGongfa: parsed.equippedGongfa || [],
+          martialReplaceMode: null,
+          xinfaPracticeProgress: parsed.xinfaPracticeProgress || {},
+          // 头像系统
+          currentAvatar: parsed.currentAvatar || 'avatar_default',
+          ownedAvatars: parsed.ownedAvatars || ['avatar_default']
+        };
+        // 迁移旧的xinfa/gongfa数据到新格式
+        if ((parsed.xinfa && parsed.xinfa.length > 0) || (parsed.gongfa && parsed.gongfa.length > 0)) {
+          // 将旧格式迁移到新格式
+          if (parsed.xinfa) {
+            for (let id of parsed.xinfa) {
+              if (!gameData.martialInventory.find(m => m.id === id && m.type === 'xinfa')) {
+                gameData.martialInventory.push({ id, type: 'xinfa', practiceCount: 10, isEquipped: false });
+                gameData.equippedXinfa.push(id);
+              }
+            }
+          }
+          if (parsed.gongfa) {
+            for (let id of parsed.gongfa) {
+              if (!gameData.martialInventory.find(m => m.id === id && m.type === 'gongfa')) {
+                gameData.martialInventory.push({ id, type: 'gongfa', practiceCount: 10, isEquipped: false });
+                gameData.equippedGongfa.push(id);
+              }
+            }
+          }
+        }
+        if (!gameData.stats) {
+          gameData.stats = { totalClicks: 0, totalSpent: 0, totalTax: 0, shopIncome: 0 };
+        }
+        if (gameData.automation === undefined) gameData.automation = 0;
+        if (gameData.shares === undefined) gameData.shares = 0;
+        if (gameData.lastDividend === undefined) gameData.lastDividend = null;
+        if (!gameData.stocks) {
+          gameData.stocks = JSON.parse(JSON.stringify(stocksData));
+        }
+        // 头像系统默认值
+        if (!gameData.currentAvatar) gameData.currentAvatar = 'avatar_default';
+        if (!gameData.ownedAvatars) gameData.ownedAvatars = ['avatar_default'];
+        
+        // 清理重复装备的武功（同一武功只能装备一次）
+        if (gameData.equippedXinfa) {
+          // 过滤掉null值
+          const validXinfa = gameData.equippedXinfa.filter(id => id !== null);
+          if (validXinfa.length !== gameData.equippedXinfa.length) {
+            gameData.equippedXinfa = validXinfa;
+            showNotification('数据修复', '心法栏无效数据已清理');
+          }
+          // 清理重复
+          const uniqueXinfa = [...new Set(gameData.equippedXinfa)];
+          if (uniqueXinfa.length !== gameData.equippedXinfa.length) {
+            gameData.equippedXinfa = uniqueXinfa;
+            showNotification('数据修复', '心法栏重复装备已清理');
+          }
+        }
+        if (gameData.equippedGongfa) {
+          // 过滤掉null值
+          const validGongfa = gameData.equippedGongfa.filter(id => id !== null);
+          if (validGongfa.length !== gameData.equippedGongfa.length) {
+            gameData.equippedGongfa = validGongfa;
+            showNotification('数据修复', '功法栏无效数据已清理');
+          }
+          // 清理重复
+          const uniqueGongfa = [...new Set(gameData.equippedGongfa)];
+          if (uniqueGongfa.length !== gameData.equippedGongfa.length) {
+            gameData.equippedGongfa = uniqueGongfa;
+            showNotification('数据修复', '功法栏重复装备已清理');
+          }
+        }
+      }
+    }
+
+    // ============ 每日检查 ============
+    function checkDailyTasks() {
+      const now = new Date();
+      const today = now.toISOString().split('T')[0];
+
+      // 每日储备金
+      if (gameData.lastDailyBonus !== today) {
+        gameData.bankGold += 200000;
+        gameData.lastDailyBonus = today;
+        showNotification('每日储备金到账！', '奕冰银行获得 +200000 金币');
+      }
+
+      // 每日分红
+      if (gameData.lastDividend !== today && gameData.shares > 0) {
+        const dividend = Math.floor(gameData.stats.shopIncome * (gameData.shares / 10000));
+        if (dividend > 0) {
+          gameData.userGold += dividend;
+          gameData.lastDividend = today;
+          showNotification('🎉 每日分红到账！', `获得 ${dividend} 金币分红`);
+        }
+      }
+
+      saveData();
+      updateUI();
+    }
+
+    // ============ UI 更新 ============
+    function updateUI() {
+      document.getElementById('user-gold').textContent = gameData.userGold.toLocaleString();
+      document.getElementById('bank-gold-display').textContent = gameData.bankGold.toLocaleString();
+      document.getElementById('bank-balance').textContent = gameData.bankGold.toLocaleString();
+      document.getElementById('shop-income').textContent = gameData.stats.shopIncome.toLocaleString();
+
+      // 同步乱斗界面的金币显示
+      const battleGoldDisplay = document.getElementById('battle-gold-display');
+      if (battleGoldDisplay) {
+        battleGoldDisplay.textContent = gameData.userGold.toLocaleString();
+      }
+
+      // 更新乱斗界面时间显示
+      updateBattleTime();
+
+      // 计算背包总价值
+      const totalValue = gameData.inventory.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+      const y = Math.floor(totalValue / 150);
+      document.getElementById('total-value').textContent = totalValue.toLocaleString();
+      document.getElementById('bonus-y').textContent = y;
+
+      // 自动化状态
+      document.getElementById('automation-status').textContent = `⚡ 自动化：${gameData.automation} 金币/秒`;
+
+      // 股份
+      document.getElementById('my-shares').textContent = (gameData.shares / 100).toFixed(1) + '%';
+
+      // 股份购买按钮
+      const buyBtn = document.getElementById('buy-share-btn');
+      if (gameData.userGold < 10000) {
+        buyBtn.disabled = true;
+        buyBtn.textContent = '金币不足';
+      } else if (gameData.shares >= 10000) {
+        buyBtn.disabled = true;
+        buyBtn.textContent = '已满股';
+      } else {
+        buyBtn.disabled = false;
+        buyBtn.textContent = '购买股份 +0.1%';
+      }
+
+      updateShopState();
+      updateInventory();
+      
+      // 更新角色头像显示
+      const avatarDisplay = document.getElementById('char-avatar-display');
+      if (avatarDisplay) {
+        avatarDisplay.textContent = getAvatarEmoji(gameData.currentAvatar);
+      }
+    }
+
+    // ============ 乱斗界面时间 ============
+    function updateBattleTime() {
+      const battleTimeDisplay = document.getElementById('battle-time-display');
+      if (battleTimeDisplay) {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        const seconds = String(now.getSeconds()).padStart(2, '0');
+        battleTimeDisplay.textContent = `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+      }
+    }
+
+    // ============ 商城渲染 ============
+    function renderShop() {
+      const container = document.getElementById('shop-content');
+      container.innerHTML = '';
+
+      for (const [key, category] of Object.entries(shopData)) {
+        // 自动化区特殊处理：显示所有等级
+        if (key === 'automation') {
+          const maxOwned = getMaxOwnedAutoLevel();
+          const categoryDiv = document.createElement('div');
+          categoryDiv.className = 'category';
+          categoryDiv.innerHTML = `
+            <div class="category-title">${category.name}</div>
+            <div class="item-grid" style="grid-template-columns: repeat(3, 1fr);">
+              ${category.items.map(item => {
+                const owned = gameData.inventory.some(i => i.id === item.id);
+                const isNext = item.autoLevel === maxOwned + 1;
+                const disabled = owned || (!isNext && item.autoLevel > maxOwned + 1);
+                return `
+                  <div class="shop-item ${disabled ? 'disabled' : ''}" 
+                       data-id="${item.id}" 
+                       data-price="${item.price}" 
+                       data-name="${item.name}" 
+                       data-emoji="${item.emoji}" 
+                       data-autolevel="${item.autoLevel}"
+                       ${disabled && !owned ? 'style="opacity:0.3;"' : ''}>
+                    <div class="item-emoji">${item.emoji}</div>
+                    <div class="item-name">${item.name}</div>
+                    <div class="item-price">💰 ${item.price}</div>
+                    <div style="font-size:9px;color:${owned ? '#4A7C4E' : (isNext ? 'var(--gold)' : 'rgba(245,230,211,0.5)')};">
+                      ${owned ? '已购买' : (isNext ? `${item.autoLevel}金币/秒` : '未解锁')}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+          container.appendChild(categoryDiv);
+          continue;
+        }
+
+        const categoryDiv = document.createElement('div');
+        categoryDiv.className = 'category';
+        categoryDiv.innerHTML = `
+          <div class="category-title">${category.name}</div>
+          <div class="item-grid">
+            ${category.items.map(item => {
+              const owned = gameData.inventory.some(i => i.id === item.id);
+              return `
+                <div class="shop-item ${owned ? 'sold-out' : ''}" data-id="${item.id}" data-price="${item.price}" data-name="${item.name}" data-emoji="${item.emoji}" data-owned="${owned}">
+                  <div class="item-emoji">${item.emoji}</div>
+                  <div class="item-name">${item.name}</div>
+                  <div class="item-price">${owned ? '--' : '💰 ' + item.price}</div>
+                  ${owned ? '<div class="item-sold-tag">已购</div>' : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+        container.appendChild(categoryDiv);
+      }
+
+      // 绑定购买事件
+      document.querySelectorAll('.shop-item').forEach(item => {
+        item.addEventListener('click', () => buyItem(item));
+      });
+    }
+
+    function getMaxOwnedAutoLevel() {
+      let max = 0;
+      gameData.inventory.forEach(item => {
+        if (item.id && item.id.startsWith('auto_')) {
+          const level = parseInt(item.id.replace('auto_', '').replace('_max', ''));
+          if (level > max) max = level;
+        }
+      });
+      return max;
+    }
+
+    function getNextAutoLevel(currentMax) {
+      const levels = [1, 2, 3, 4, 5, 6];
+      for (const level of levels) {
+        if (level > currentMax) {
+          const item = shopData.automation.items.find(i => i.autoLevel === level);
+          return item;
+        }
+      }
+      return null; // 已满级
+    }
+
+    function updateShopState() {
+      document.querySelectorAll('.shop-item').forEach(item => {
+        const price = parseInt(item.dataset.price);
+        if (gameData.userGold < price) {
+          item.classList.add('disabled');
+        } else {
+          item.classList.remove('disabled');
+        }
+      });
+    }
+
+    // ============ 背包 ============
+    function updateInventory() {
+      const grid = document.getElementById('inventory-grid');
+      if (gameData.inventory.length === 0) {
+        grid.innerHTML = '<div class="empty-inventory">空空如也</div>';
+        return;
+      }
+
+      grid.innerHTML = gameData.inventory.map(item => `
+        <div class="inventory-item">
+          <div class="inv-emoji">${item.emoji}</div>
+          <div class="inv-quantity">×${item.quantity}</div>
+          <div class="inv-name">${item.name}</div>
+        </div>
+      `).join('');
+    }
+
+
+    // ============ 游戏逻辑 ============
+
+    function getClickReward() {
+      const totalValue = gameData.inventory.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+      const y = Math.floor(totalValue / 150);
+      return 1 + y;
+    }
+
+    function clickFarm(e) {
+      const reward = getClickReward();
+
+      if (gameData.bankGold < reward) {
+        showWarning('银行金币不足！');
+        return;
+      }
+
+      gameData.bankGold -= reward;
+      gameData.userGold += reward;
+      gameData.stats.totalClicks += 1;
+      saveData();
+      updateUI();
+
+      createCoinPopup(e, reward);
+    }
+
+    function buyItem(itemElement) {
+      const item = {
+        id: itemElement.dataset.id,
+        name: itemElement.dataset.name,
+        price: parseInt(itemElement.dataset.price),
+        emoji: itemElement.dataset.emoji,
+        autoLevel: parseInt(itemElement.dataset.autolevel) || 0
+      };
+
+      if (gameData.userGold < item.price) {
+        showWarning('金币不足！');
+        return;
+      }
+
+      // 自动化商品特殊处理
+      if (item.autoLevel > 0) {
+        return buyAutomation(item);
+      }
+
+      // 检查是否已购买过（每样限购1个）
+      if (itemElement.dataset.owned === 'true') {
+        showWarning('每样商品限购1个！');
+        return;
+      }
+
+      // 普通商品购买
+      const tax = Math.floor(item.price * 0.2);
+      const shopIncome = item.price - tax;
+
+      gameData.userGold -= item.price;
+      gameData.bankGold += tax;
+
+      gameData.inventory.push({ ...item, quantity: 1 });
+
+      gameData.stats.totalSpent += item.price;
+      gameData.stats.totalTax += tax;
+      gameData.stats.shopIncome += shopIncome;
+
+      saveData();
+      updateUI();
+      renderShop(); // 重新渲染（自动化区需要更新）
+      showPurchaseSuccess(item, tax);
+    }
+
+    function buyAutomation(item) {
+      gameData.userGold -= item.price;
+      gameData.automation = item.autoLevel;
+      gameData.inventory.push({ ...item, quantity: 1 });
+
+      // 重启自动化定时器
+      startAutomation();
+
+      saveData();
+      updateUI();
+      renderShop();
+      showNotification('⚡ 自动化升级！', `每秒自动获得 ${gameData.automation} 金币`);
+    }
+
+    function startAutomation() {
+      if (autoInterval) clearInterval(autoInterval);
+
+      if (gameData.automation > 0) {
+        autoInterval = setInterval(() => {
+          if (gameData.bankGold < gameData.automation) {
+            return; // 银行余额不足，跳过
+          }
+          gameData.bankGold -= gameData.automation;
+          gameData.userGold += gameData.automation;
+          saveData();
+          updateUI();
+        }, 1000);
+      }
+    }
+
+    function buyShares() {
+      if (gameData.userGold < 10000) {
+        showWarning('金币不足！');
+        return;
+      }
+      if (gameData.shares >= 10000) {
+        showWarning('已达到最大股份！');
+        return;
+      }
+
+      gameData.userGold -= 10000;
+      gameData.shares += 10; // 0.1% = 10
+
+      saveData();
+      updateUI();
+      showNotification('📈 股份购买成功！', `当前持有 ${(gameData.shares / 100).toFixed(1)}%`);
+    }
+
+    // ============ 动画效果 ============
+    function createCoinPopup(e, reward) {
+      const farm = document.getElementById('farm');
+      const rect = farm.getBoundingClientRect();
+
+      const popup = document.createElement('div');
+      popup.className = 'coin-popup';
+      popup.textContent = `💰 +${reward}`;
+      popup.style.left = (e.clientX - rect.left + (Math.random() - 0.5) * 50) + 'px';
+      popup.style.top = (e.clientY - rect.top - 20) + 'px';
+
+      farm.appendChild(popup);
+      setTimeout(() => popup.remove(), 1000);
+    }
+
+    function showNotification(title, content) {
+      const notif = document.getElementById('notification');
+      document.getElementById('notif-title').textContent = title;
+      document.getElementById('notif-content').textContent = content;
+      notif.classList.add('show');
+      setTimeout(() => notif.classList.remove('show'), 3000);
+    }
+
+    function showPurchaseSuccess(item, tax) {
+      const popup = document.getElementById('purchase-success');
+      document.getElementById('purchase-emoji').textContent = item.emoji;
+      document.getElementById('purchase-title').textContent = `获得 ${item.name}`;
+      document.getElementById('purchase-content').textContent = `-${item.price} 金币 (含 -${tax} 税)`;
+      popup.classList.remove('show');
+      void popup.offsetWidth;
+      popup.classList.add('show');
+      setTimeout(() => popup.classList.remove('show'), 1500);
+    }
+
+    function showWarning(message) {
+      const toast = document.getElementById('warning-toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+    // ============ 北京时间 ============
+    function updateClock() {
+      const now = new Date();
+      const beijingTime = new Date(now.getTime() + (8 - now.getTimezoneOffset() / 60) * 3600000);
+
+      const year = beijingTime.getFullYear();
+      const month = String(beijingTime.getMonth() + 1).padStart(2, '0');
+      const day = String(beijingTime.getDate()).padStart(2, '0');
+
+      const weekdays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+      const weekday = weekdays[beijingTime.getDay()];
+
+      const hours = String(beijingTime.getHours()).padStart(2, '0');
+      const minutes = String(beijingTime.getMinutes()).padStart(2, '0');
+      const seconds = String(beijingTime.getSeconds()).padStart(2, '0');
+
+      document.getElementById('time-display').textContent =
+        `${year}年${month}月${day}日 ${weekday} ${hours}:${minutes}:${seconds}`;
+    }
+
+    // ============ 初始化 ============
+    function init() {
+      loadData();
+
+      // 每日任务检查
+      checkDailyTasks();
+
+      renderShop();
+      updateUI();
+
+      // 绑定农田点击
+      document.getElementById('farm').addEventListener('click', clickFarm);
+
+      // 绑定购买股份按钮
+      document.getElementById('buy-share-btn').addEventListener('click', buyShares);
+
+      // 绑定奕冰乱斗按钮
+      document.getElementById('battle-btn').addEventListener('click', openBattle);
+
+      // 启动自动化
+      startAutomation();
+
+      // 启动时钟
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      // 每分钟检查每日任务
+      setInterval(checkDailyTasks, 60000);
+
+      // 每分钟银行储备金+10000
+      setInterval(() => {
+        gameData.bankGold += 10000;
+        saveData();
+        updateUI();
+      }, 60000);
+
+      // 每分钟购物城收入+100
+      setInterval(() => {
+        gameData.stats.shopIncome += 100;
+        saveData();
+        updateUI();
+      }, 60000);
+
+      // 每分钟刷新股票价格
+      setInterval(updateStockPrices, 60000);
+
+      // 渲染股票面板
+      renderStockPanel();
+      
+      // 渲染头像商店
+      renderAvatarShop();
+    }
+
+    // ============ 乱斗系统 ============
+    const QUALITIES = ['木', '石', '铜', '铁', '银', '铂', '金', '七彩'];
+    const QUALITY_COLORS = ['quality-common', 'quality-uncommon', 'quality-rare', 'quality-epic', 'quality-legendary', 'quality-mythic', 'quality-ascended', 'quality-rainbow'];
+    // 武功品质（心法/功法专用）
+    const MARTIAL_QUALITIES = ['人', '黄', '玄', '地', '天'];
+    const MARTIAL_QUALITY_COLORS = ['quality-common', 'quality-uncommon', 'quality-rare', 'quality-epic', 'quality-legendary'];
+    const EQUIP_TYPES = [
+      { id: 'helmet', name: '头盔', emoji: '⛑️' }, { id: 'mask', name: '面罩', emoji: '🎭' },
+      { id: 'chest', name: '胸甲', emoji: '🦺' }, { id: 'back', name: '背甲', emoji: '🛡️' },
+      { id: 'belt', name: '护腰', emoji: '🎗️' }, { id: 'gloves', name: '手甲', emoji: '🧤' },
+      { id: 'legs', name: '腿甲', emoji: '👖' }, { id: 'boots', name: '战靴', emoji: '🥾' },
+      { id: 'sword', name: '剑', emoji: '⚔️' }, { id: 'shield', name: '盾', emoji: '🔰' }
+    ];
+    const ALL_EQUIPMENTS = (() => {
+      const e = []; 
+      const basePrice = [500, 2000, 6000, 15000, 40000, 80000, 150000, 300000];
+      const baseStats = [
+        { hp: 20, atk: 8, def: 5, spd: 3 },
+        { hp: 80, atk: 25, def: 18, spd: 10 },
+        { hp: 200, atk: 60, def: 45, spd: 25 },
+        { hp: 450, atk: 130, def: 100, spd: 55 },
+        { hp: 900, atk: 280, def: 220, spd: 120 },
+        { hp: 1800, atk: 550, def: 450, spd: 250 },
+        { hp: 3500, atk: 1100, def: 900, spd: 500 },
+        { hp: 7000, atk: 2200, def: 1800, spd: 1000 }
+      ];
+      for (let q = 0; q < 8; q++) for (let t of EQUIP_TYPES) { 
+        const mult = 1 + q * 0.3; 
+        e.push({ id: `eq${q}${t.id}`, type: t.id, name: `${QUALITIES[q]}${t.name}`, emoji: t.emoji, quality: q, price: Math.round(basePrice[q] * (0.9 + Math.random() * 0.2)), stats: { hp: Math.round(baseStats[q].hp * mult), atk: Math.round(baseStats[q].atk * mult), def: Math.round(baseStats[q].def * mult), spd: Math.round(baseStats[q].spd * mult) } }); 
+      } return e; })();
+    const ALL_XINFA = (() => { const x = []; 
+      const names = [
+        '吐纳诀', '养气法', '凝神诀', '九转功', '太玄经基础',
+        '北冥神功', '小无相功', '先天功', '紫霞神功', '混元功',
+        '九阴真经', '九阳真经', '易筋经', '神照经', '先天破体无形剑气'
+      ]; 
+      const emojis = ['🌬️', '💨', '✨', '🔥', '⚡', '🌊', '🌀', '🌟', '🌅', '☀️', '📿', '🎋', '🏯', '🦅', '⚔️'];
+      const prices = [1000, 3000, 8000, 18000, 35000, 60000, 100000, 160000, 250000, 380000, 550000, 800000, 1200000, 1800000, 3000000];
+      const hpVals = [50, 150, 350, 700, 1200, 2000, 3200, 5000, 7500, 11000, 16000, 23000, 33000, 48000, 80000];
+      const atkVals = [15, 45, 100, 200, 350, 580, 920, 1450, 2200, 3300, 4800, 7000, 10000, 14500, 24000];
+      const defVals = [10, 30, 70, 140, 250, 400, 650, 1000, 1500, 2300, 3300, 4800, 7000, 10000, 16000];
+      const spdVals = [5, 18, 45, 90, 160, 260, 420, 660, 1000, 1500, 2200, 3200, 4600, 6600, 11000];
+      for (let q = 0; q < 5; q++) { 
+        for (let i = 0; i < 3; i++) {
+          const idx = q * 3 + i;
+          x.push({ id: `xf${idx}`, name: names[idx], emoji: emojis[idx], quality: q, price: prices[idx], stats: { hp: hpVals[idx], atk: atkVals[idx], def: defVals[idx], spd: spdVals[idx] } }); 
+        }
+      } return x; })();
+    const ALL_GONGFA = (() => { const g = []; 
+      const names = [
+        '罗汉拳', '长拳十段锦', '韦陀掌', '铁砂掌',
+        '金刚指', '空明拳', '七伤拳', '南山掌法',
+        '降龙十八掌', '打狗棒法', '弹指神通', '一阳指', '铁掌水上漂',
+        '六脉神剑', '独孤九剑', '辟邪剑法', '太极拳', '玄虚刀法',
+        '九阴白骨爪', '白驼山掌法', '蛤蟆功', '灵蛇杖法',
+        '黯然销魂掌', '玉女心经', '吸星大法', '斗转星移', '狮吼功'
+      ]; 
+      const emojis = ['🙏', '🧘', '🖐️', '✋', '🤚', '💢', '🪨', '🐉', '🦴', '🎯', '👁️', '💨', '⚡', '🗡️', '🩸', '☯️', '🔪', '💀', '🐫', '🐸', '🐍', '💔', '🌸', '⭐', '🔄', '📣'];
+      const prices = [4000, 10000, 20000, 45000, 80000, 220000, 350000, 500000, 700000, 950000, 1300000, 1800000, 2500000, 3500000, 4800000, 6500000, 8800000, 12000000, 16000000, 22000000, 30000000, 42000000, 58000000, 80000000, 110000000, 150000000, 200000000, 300000000];
+      const damageVals = [200, 450, 850, 1500, 2500, 6200, 9500, 14000, 20000, 28000, 38000, 52000, 70000, 95000, 130000, 175000, 230000, 300000, 390000, 500000, 650000, 850000, 1100000, 1400000, 1800000, 2300000, 3000000, 4500000];
+      const cooldownVals = [11, 11, 10, 10, 10, 9, 9, 8, 8, 8, 7, 7, 7, 6, 6, 6, 6, 5, 5, 5, 5, 4, 4, 4, 3, 3, 3, 3];
+      for (let q = 0; q < 5; q++) { 
+        for (let i = 0; i < 5; i++) {
+          const idx = q * 5 + i;
+          g.push({ id: `gf${idx}`, name: names[idx], emoji: emojis[idx], quality: q, price: prices[idx], damage: damageVals[idx], cooldown: cooldownVals[idx] }); 
+        }
+      } return g; })();
+    const BATTLE_EVENTS = [
+      { title: '江湖遭遇', desc: '路遇江湖人士！', enemy: '👹' },
+      { title: '突发袭击', desc: '有人暗中偷袭！', enemy: '🥷' },
+      { title: '强敌拦路', desc: '前方有高手挡道！', enemy: '🦹' },
+      { title: '不速之客', desc: '神秘人突然出现！', enemy: '🎭' }
+    ];
+
+    // ============ 随机名字生成 ============
+    const SURNAMES = ['赵', '钱', '孙', '李', '周', '吴', '郑', '王', '冯', '陈', '楚', '卫', '蒋', '沈', '韩', '杨', '朱', '秦', '尤', '许', '何', '吕', '施', '张', '孔', '曹', '严', '华', '金', '魏', '陶', '姜', '戚', '谢', '邹', '喻', '柏', '水', '窦', '章', '云', '苏', '潘', '葛', '奚', '范', '彭', '郎', '鲁', '韦', '昌', '马'];
+    const NAMES = ['龙', '虎', '豹', '鹰', '狼', '熊', '蛇', '凤', '鹤', '麟', '鹏', '龙', '虎', '风', '雷', '云', '电', '火', '冰', '霜', '天', '地', '玄', '黄', '宇', '宙', '洪', '荒', '日', '月', '星', '辰', '剑', '刀', '拳', '掌', '指', '腿', '影', '魂', '魄', '神', '魔', '仙', '妖', '鬼', '怪', '狂', '霸', '雄', '杰'];
+
+    function generateRandomName() {
+      const len = Math.random() < 0.5 ? 2 : 3;
+      let name = SURNAMES[Math.floor(Math.random() * SURNAMES.length)];
+      for (let i = 1; i < len; i++) {
+        name += NAMES[Math.floor(Math.random() * NAMES.length)];
+      }
+      return name;
+    }
+
+    // ============ 生成突发事件敌人 ============
+    function generateRandomEvent() {
+      const stats = getBattleStats();
+      const level = 0.5 + Math.random() * 0.5; // 50%-100%
+      const enemyHp = Math.ceil(stats.hp * level);
+      const enemyAtk = Math.ceil(stats.atk * level);
+      const enemyDef = Math.ceil(stats.def * level);
+      const enemySpd = Math.ceil(stats.spd * level);
+      const event = BATTLE_EVENTS[Math.floor(Math.random() * BATTLE_EVENTS.length)];
+      const reward = Math.floor(50 + Math.random() * 200);
+      return {
+        ...event,
+        title: generateRandomName(),
+        enemyHp,
+        enemyAtk,
+        enemyDef,
+        enemySpd,
+        reward,
+        isDungeon: false
+      };
+    }
+
+    // ============ 生成副本关卡敌人 ============
+    function generateDungeonEnemy(level) {
+      const stats = getBattleStats();
+      // 第1关基础属性
+      let baseHp = 100, baseAtk = 10, baseDef = 5, baseSpd = 8;
+      // 每关增加10%
+      for (let i = 2; i <= level; i++) {
+        baseHp = Math.ceil(baseHp * 1.1);
+        baseAtk = Math.ceil(baseAtk * 1.1);
+        baseDef = Math.ceil(baseDef * 1.1);
+        baseSpd = Math.ceil(baseSpd * 1.1);
+      }
+      // 敌人装备和武功（从第10关开始）
+      const enemyEquip = [];
+      const enemyMartial = [];
+      if (level >= 10) {
+        const equipSlots = 10;
+        const maxEquip = Math.min(equipSlots, Math.floor((level - 10) / 5) + 1);
+        for (let i = 0; i < maxEquip; i++) {
+          if (Math.random() < 0.6) { // 60%概率获得装备
+            const quality = Math.min(3, Math.floor(Math.random() * 4)); // 0-3品质
+            const typeIdx = Math.floor(Math.random() * EQUIP_TYPES.length);
+            enemyEquip.push({ type: EQUIP_TYPES[typeIdx].id, quality });
+          }
+        }
+        const maxMartial = Math.min(6, Math.floor((level - 10) / 8) + 1);
+        for (let i = 0; i < maxMartial; i++) {
+          if (Math.random() < 0.5) { // 50%概率获得武功
+            const quality = Math.min(3, Math.floor(Math.random() * 4));
+            const martialType = Math.random() < 0.5 ? 'xinfa' : 'gongfa';
+            enemyMartial.push({ type: martialType, quality });
+          }
+        }
+      }
+      // 计算敌人实际属性加成
+      let bonusHp = 0, bonusAtk = 0, bonusDef = 0, bonusSpd = 0;
+      for (let eq of enemyEquip) {
+        const baseEquipStats = [
+          { hp: 20, atk: 8, def: 5, spd: 3 },
+          { hp: 80, atk: 25, def: 18, spd: 10 },
+          { hp: 200, atk: 60, def: 45, spd: 25 },
+          { hp: 450, atk: 130, def: 100, spd: 55 }
+        ];
+        const s = baseEquipStats[eq.quality];
+        bonusHp += s.hp;
+        bonusAtk += s.atk;
+        bonusDef += s.def;
+        bonusSpd += s.spd;
+      }
+      const reward = Math.floor(100 * Math.pow(1.15, level));
+      return {
+        title: generateRandomName(),
+        desc: `第${level}关守关者`,
+        enemy: level <= 30 ? '👹' : level <= 60 ? '🥷' : level <= 90 ? '🦹' : '👑',
+        enemyHp: baseHp + bonusHp,
+        enemyAtk: baseAtk + bonusAtk,
+        enemyDef: baseDef + bonusDef,
+        enemySpd: baseSpd + bonusSpd,
+        reward,
+        level,
+        enemyEquip,
+        enemyMartial,
+        isDungeon: true
+      };
+    }
+
+    let battleTimeInterval = null;
+
+    function openBattle() {
+      const battleView = document.getElementById('battle-view');
+      const header = document.querySelector('.header');
+      const mainContainer = document.querySelector('.main-container');
+      const footerPanel = document.querySelector('.footer-panel');
+      if (battleView) {
+        battleView.style.display = 'flex';
+        battleView.style.zIndex = '10000';
+      }
+      if (header) {
+        header.style.display = 'none';
+      }
+      if (mainContainer) {
+        mainContainer.style.display = 'none';
+      }
+      if (footerPanel) {
+        footerPanel.style.display = 'none';
+      }
+      initBattleUI();
+      // 启动乱斗时间定时更新
+      updateBattleTime();
+      if (battleTimeInterval) clearInterval(battleTimeInterval);
+      battleTimeInterval = setInterval(updateBattleTime, 1000);
+    }
+    function closeBattle() {
+      const battleView = document.getElementById('battle-view');
+      const header = document.querySelector('.header');
+      const mainContainer = document.querySelector('.main-container');
+      const footerPanel = document.querySelector('.footer-panel');
+      if (battleView) {
+        battleView.style.display = 'none';
+      }
+      if (header) {
+        header.style.display = 'flex';
+      }
+      if (mainContainer) {
+        mainContainer.style.display = 'flex';
+      }
+      if (footerPanel) {
+        footerPanel.style.display = 'block';
+      }
+      // 清除乱斗时间定时器
+      if (battleTimeInterval) {
+        clearInterval(battleTimeInterval);
+        battleTimeInterval = null;
+      }
+    }
+
+    // 关闭战斗事件弹窗
+    function closeBattlePopup() {
+      document.getElementById('battle-event-popup').classList.remove('show');
+    }
+
+    function initBattleUI() {
+      document.getElementById('battle-back-btn').onclick = closeBattle;
+      document.querySelectorAll('.battle-tab-btn').forEach(btn => {
+        btn.onclick = () => {
+          document.querySelectorAll('.battle-tab-btn').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.battle-tab-content').forEach(c => c.classList.remove('active'));
+          btn.classList.add('active');
+          const tabId = 'battle-tab-' + btn.dataset.tab;
+          const targetContent = document.getElementById(tabId);
+          if (targetContent) targetContent.classList.add('active');
+          // 切换到对应商店时渲染
+          if (btn.dataset.tab === 'xinfa') renderBattleXinfaShop();
+          else if (btn.dataset.tab === 'gongfa') renderBattleGongfaShop();
+        };
+      });
+      document.getElementById('battle-popup-btn').onclick = () => { document.getElementById('battle-event-popup').classList.remove('show'); if (gameData.currentEvent) setTimeout(() => startBattle(gameData.currentEvent), 100); };
+      document.getElementById('battle-gold-display').textContent = Math.floor(gameData.userGold);
+      updateBattleStats(); renderBattleEquipShop(); renderBattleXinfaShop(); renderBattleGongfaShop(); renderBattleMartialSlots(); renderAvatarShop(); startBattleTimer();
+      updateDungeonUI(); // 初始化副本UI
+      if (!gameData.eventTimer) resetEventTimer(); // 初始化计时器
+      renderBagContent('equip'); // 默认显示装备背包
+    }
+
+    function getBattleStats() {
+      let stats = { ...gameData.baseStats };
+      // 心法加成（根据修炼进度）
+      for (let id of gameData.equippedXinfa) {
+        const xf = ALL_XINFA.find(i => i.id === id);
+        const martialItem = gameData.martialInventory.find(m => m.id === id && m.type === 'xinfa');
+        if (xf && martialItem) {
+          const practiceRate = martialItem.practiceCount / 10;
+          stats.hp += Math.floor(xf.stats.hp * practiceRate);
+          stats.atk += Math.floor(xf.stats.atk * practiceRate);
+          stats.def += Math.floor(xf.stats.def * practiceRate);
+          stats.spd += Math.floor(xf.stats.spd * practiceRate);
+        }
+      }
+      // 装备加成
+      for (let eid of Object.values(gameData.equipment)) { if (eid) { const e = ALL_EQUIPMENTS.find(i => i.id === eid); if (e) { stats.hp += e.stats.hp; stats.atk += e.stats.atk; stats.def += e.stats.def; stats.spd += e.stats.spd; } } }
+      return stats;
+    }
+
+    function updateBattleStats() {
+      const s = getBattleStats();
+      document.getElementById('battle-hp-value').textContent = `${s.hp}/${s.hp}`;
+      document.getElementById('battle-atk-value').textContent = s.atk;
+      document.getElementById('battle-def-value').textContent = s.def;
+      document.getElementById('battle-spd-value').textContent = s.spd;
+      document.getElementById('battle-hp-bar').style.width = '100%';
+      document.getElementById('battle-atk-bar').style.width = Math.min(100, s.atk * 2) + '%';
+      document.getElementById('battle-def-bar').style.width = Math.min(100, s.def * 3) + '%';
+      document.getElementById('battle-spd-bar').style.width = Math.min(100, s.spd * 3) + '%';
+      // 装备格子
+      const grid = document.getElementById('battle-equip-grid');
+      grid.innerHTML = '';
+      for (let t of EQUIP_TYPES) { 
+        const eid = gameData.equipment[t.id]; 
+        const e = eid ? ALL_EQUIPMENTS.find(i => i.id === eid) : null; 
+        const tooltip = e ? `点击卸下 | ${QUALITIES[e.quality]}${t.name} ${e.name}\n❤+${e.stats.hp} ⚔️+${e.stats.atk} 🛡️+${e.stats.def} ⚡+${e.stats.spd}` : '';
+        grid.innerHTML += `<div class="battle-equip-slot ${e ? 'filled' : ''}" ${e ? `onclick="unequipSlot('${t.id}')" title="${tooltip}" style="cursor:pointer"` : `title="${t.name}"`}>${e ? e.emoji : '⬜'}</div>`; 
+      }
+      // 更新武功格子
+      renderBattleMartialSlots();
+    }
+
+    // ============ 武功装备栏 ============
+    function renderBattleMartialSlots() {
+      let html = '<div class="battle-martial-section"><div class="battle-martial-title">📜 心法（最多3个）</div><div class="battle-martial-grid">';
+      // 心法槽（3个）
+      for (let i = 0; i < 3; i++) {
+        const id = gameData.equippedXinfa[i];
+        const martialItem = id ? gameData.martialInventory.find(m => m.id === id && m.type === 'xinfa') : null;
+        const xf = id ? ALL_XINFA.find(x => x.id === id) : null;
+        const canReplace = gameData.martialReplaceMode && gameData.martialReplaceMode.sourceType === 'xinfa';
+        const practiceCount = martialItem ? martialItem.practiceCount : 0;
+        const qualityName = xf ? MARTIAL_QUALITIES[xf.quality] + '品' : '';
+        const tooltip = xf ? `点击卸下 | ${xf.name} ${qualityName}\n修炼进度: ${practiceCount}/10\n❤+${xf.stats.hp} ⚔️+${xf.stats.atk} 🛡️+${xf.stats.def} ⚡+${xf.stats.spd}` : '';
+        html += `<div class="battle-martial-slot ${!id ? 'empty' : ''} ${canReplace ? 'can-replace' : ''}" ${id ? `onclick="onMartialSlotClick('xinfa', ${i}, '${id}')" title="${tooltip}" style="cursor:pointer"` : `title="空槽位"`}>${xf ? xf.emoji : '⬜'}</div>`;
+      }
+      html += '</div></div><div class="battle-martial-section"><div class="battle-martial-title">⚔️ 功法（最多5个）</div><div class="battle-martial-grid">';
+      // 功法槽（5个）
+      for (let i = 0; i < 5; i++) {
+        const id = gameData.equippedGongfa[i];
+        const gf = id ? ALL_GONGFA.find(g => g.id === id) : null;
+        const martialItem = id ? gameData.martialInventory.find(m => m.id === id && m.type === 'gongfa') : null;
+        const canReplace = gameData.martialReplaceMode && gameData.martialReplaceMode.sourceType === 'gongfa';
+        const practiceCount = martialItem ? martialItem.practiceCount : 0;
+        const qualityName = gf ? MARTIAL_QUALITIES[gf.quality] + '品' : '';
+        const currentDmg = gf ? Math.floor(gf.damage * practiceCount / 10) : 0;
+        const tooltip = gf ? `点击卸下 | ${gf.name} ${qualityName}\n修炼进度: ${practiceCount}/10\n⚔️伤害: ${currentDmg}/${gf.damage} 🕐冷却: ${gf.cooldown}秒` : '';
+        html += `<div class="battle-martial-slot ${!id ? 'empty' : ''} ${canReplace ? 'can-replace' : ''}" ${id ? `onclick="onMartialSlotClick('gongfa', ${i}, '${id}')" title="${tooltip}" style="cursor:pointer"` : `title="空槽位"`}>${gf ? gf.emoji : '⬜'}</div>`;
+      }
+      html += '</div></div>';
+      // 更新到武功容器
+      const martialContainer = document.getElementById('battle-martial-container');
+      if (martialContainer) {
+        martialContainer.innerHTML = html;
+      }
+    }
+
+    // 武功槽点击处理
+    function onMartialSlotClick(type, slotIndex, currentId) {
+      if (gameData.martialReplaceMode) {
+        // 处于替换模式，执行替换
+        if (gameData.martialReplaceMode.sourceType === type) {
+          if (type === 'xinfa') {
+            const targetId = gameData.equippedXinfa[slotIndex];
+            gameData.equippedXinfa[slotIndex] = gameData.martialReplaceMode.sourceId;
+          } else {
+            const targetId = gameData.equippedGongfa[slotIndex];
+            gameData.equippedGongfa[slotIndex] = gameData.martialReplaceMode.sourceId;
+          }
+          showNotification('替换成功', '武功已替换');
+        }
+        gameData.martialReplaceMode = null;
+        saveData();
+        renderBattleMartialSlots();
+        updateBattleStats();
+      } else if (currentId) {
+        // 单击已装备的武功，卸下（从数组中移除，而非设为null）
+        if (type === 'xinfa') {
+          const idx = gameData.equippedXinfa.indexOf(currentId);
+          if (idx > -1) gameData.equippedXinfa.splice(idx, 1);
+          showNotification('卸下成功', '心法已卸下');
+        } else {
+          const idx = gameData.equippedGongfa.indexOf(currentId);
+          if (idx > -1) gameData.equippedGongfa.splice(idx, 1);
+          showNotification('卸下成功', '功法已卸下');
+        }
+        saveData();
+        renderBattleMartialSlots();
+        updateBattleStats();
+      }
+    }
+
+    // ============ 装备栏点击卸下 ============
+    function unequipSlot(slotType) {
+      const currentEquipId = gameData.equipment[slotType];
+      if (currentEquipId) {
+        const equip = ALL_EQUIPMENTS.find(e => e.id === currentEquipId);
+        const slotName = EQUIP_TYPES.find(t => t.id === slotType)?.name || slotType;
+        gameData.equipment[slotType] = null;
+        showNotification('卸下成功', `【${equip ? equip.name : slotName}】已卸下`);
+        saveData();
+        updateBattleStats();
+      }
+    }
+
+    // ============ 背包系统 ============
+    let currentBagTab = 'equip';
+
+    // 刷新背包数据：从localStorage重新加载最新数据
+    function refreshBagData() {
+      const saved = localStorage.getItem('yibing-woodfish-data');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        // 刷新背包相关数据
+        gameData.ownedEquip = parsed.ownedEquip || [];
+        gameData.equipment = parsed.equipment || { helmet: null, mask: null, chest: null, back: null, belt: null, gloves: null, legs: null, boots: null, sword: null, shield: null };
+        gameData.martialInventory = parsed.martialInventory || [];
+        gameData.equippedXinfa = parsed.equippedXinfa || [];
+        gameData.equippedGongfa = parsed.equippedGongfa || [];
+        gameData.currentAvatar = parsed.currentAvatar || 'avatar_default';
+        gameData.ownedAvatars = parsed.ownedAvatars || ['avatar_default'];
+        // 刷新角色金币和银行数据（确保显示正确）
+        gameData.userGold = parsed.userGold || 0;
+        gameData.bankGold = parsed.bankGold || 0;
+      }
+    }
+
+    function switchBagTab(tab) {
+      // 切换标签前刷新数据，确保显示最新状态
+      refreshBagData();
+      currentBagTab = tab;
+      document.querySelectorAll('.bag-tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelector(`.bag-tab-btn[data-bag="${tab}"]`).classList.add('active');
+      renderBagContent(tab);
+      // 更新角色面板显示
+      updateBattleStats();
+    }
+
+    // 渲染单个物品卡片
+    function getEquipCardHtml(id) {
+      const e = ALL_EQUIPMENTS.find(i => i.id === id);
+      if (!e) return '';
+      const equipped = Object.values(gameData.equipment).includes(id);
+      return `<div class="bag-item-card ${equipped ? 'equipped' : ''}" onclick="toggleEquipInBag('${id}')">
+        <div class="bag-item-header">
+          <span class="bag-item-name">${e.emoji} ${e.name}</span>
+          <button class="bag-btn" ${equipped ? 'disabled' : ''}>${equipped ? '已装备' : '装备'}</button>
+        </div>
+        <div class="bag-stats-row">
+          <div>品质: <span class="${QUALITY_COLORS[e.quality]}">${QUALITIES[e.quality]}品</span></div>
+          <div>类型: <span>${EQUIP_TYPES.find(t => t.id === e.type)?.name || e.type}</span></div>
+        </div>
+        <div class="bag-stats-row">
+          <div>❤<span>+${e.stats.hp}</span></div>
+          <div>⚔️<span>+${e.stats.atk}</span></div>
+          <div>🛡️<span>+${e.stats.def}</span></div>
+          <div>⚡<span>+${e.stats.spd}</span></div>
+        </div>
+      </div>`;
+    }
+
+    function renderBagContent(type) {
+      const container = document.getElementById('bag-content');
+      if (!container) return;
+
+      if (type === 'equip') {
+        // 装备背包（按品质分类展示）
+        if (gameData.ownedEquip.length === 0) {
+          container.innerHTML = '<div style="text-align:center;color:#888;padding:40px;">背包空空如也，快去商店购买装备吧！</div>';
+          return;
+        }
+        container.innerHTML = '';
+        // 按品质分组（从高到低：七彩>金>铂>银>铁>铜>石>木）
+        const qualityGroups = {};
+        for (let q = 7; q >= 0; q--) {
+          qualityGroups[q] = [];
+        }
+        for (let id of gameData.ownedEquip) {
+          const e = ALL_EQUIPMENTS.find(i => i.id === id);
+          if (e && qualityGroups[e.quality] !== undefined) {
+            qualityGroups[e.quality].push(id);
+          }
+        }
+        // 渲染每个品质分组
+        const qualityNames = ['木', '石', '铜', '铁', '银', '铂', '金', '七彩'];
+        const qualityColors = ['#8B7355', '#708090', '#B87333', '#A9A9A9', '#C0C0C0', '#E5E4E2', '#FFD700', '#FF69B4'];
+        for (let q = 7; q >= 0; q--) {
+          if (qualityGroups[q].length === 0) continue;
+          container.innerHTML += `<div class="bag-quality-section">
+            <div class="bag-quality-header" style="border-left: 4px solid ${qualityColors[q]}; padding-left: 10px; margin: 15px 0 10px 0;">
+              <span style="color:${qualityColors[q]}; font-weight:bold; font-size:16px;">${qualityNames[q]}品装备</span>
+              <span style="color:#888; font-size:12px; margin-left:10px;">(${qualityGroups[q].length}件)</span>
+            </div>
+            <div class="bag-items-grid">`;
+          for (let id of qualityGroups[q]) {
+            container.innerHTML += getEquipCardHtml(id);
+          }
+          container.innerHTML += `</div></div>`;
+        }
+      } else if (type === 'xinfa') {
+        // 心法背包（按品质分类展示）
+        const xinfaItems = gameData.martialInventory.filter(m => m.type === 'xinfa');
+        if (xinfaItems.length === 0) {
+          container.innerHTML = '<div style="text-align:center;color:#888;padding:40px;">尚未购买任何心法，快去武功商店看看吧！</div>';
+          return;
+        }
+        container.innerHTML = '';
+        // 按品质分组（从高到低：天>地>玄>黄>人）
+        const qualityGroups = {};
+        for (let q = 4; q >= 0; q--) {
+          qualityGroups[q] = [];
+        }
+        for (let item of xinfaItems) {
+          const xf = ALL_XINFA.find(x => x.id === item.id);
+          if (xf && qualityGroups[xf.quality] !== undefined) {
+            qualityGroups[xf.quality].push(item);
+          }
+        }
+        // 渲染每个品质分组
+        const martialQualityNames = ['人', '黄', '玄', '地', '天'];
+        const martialQualityColors = ['#9E9E9E', '#4CAF50', '#2196F3', '#9C27B0', '#FF9800'];
+        for (let q = 4; q >= 0; q--) {
+          if (qualityGroups[q].length === 0) continue;
+          container.innerHTML += `<div class="bag-quality-section">
+            <div class="bag-quality-header" style="border-left: 4px solid ${martialQualityColors[q]}; padding-left: 10px; margin: 15px 0 10px 0;">
+              <span style="color:${martialQualityColors[q]}; font-weight:bold; font-size:16px;">${martialQualityNames[q]}品心法</span>
+              <span style="color:#888; font-size:12px; margin-left:10px;">(${qualityGroups[q].length}部)</span>
+            </div>
+            <div class="bag-items-grid">`;
+          for (let item of qualityGroups[q]) {
+            const xf = ALL_XINFA.find(x => x.id === item.id);
+            if (!xf) continue;
+            const isEquipped = gameData.equippedXinfa.includes(item.id);
+          const canPractice = item.practiceCount < 10;
+          const practiceTime = calculatePracticeTime('xinfa', xf.quality);
+          container.innerHTML += `<div class="bag-item-card ${item.practiceCount === 0 ? 'practice-0' : ''} ${isEquipped ? 'equipped' : ''}" ondblclick="startMartialReplace('${item.id}', 'xinfa')">
+            <div class="bag-item-header">
+              <span class="bag-item-name">${xf.emoji} ${xf.name}</span>
+              <div class="bag-item-actions">
+                <button class="bag-btn" onclick="event.stopPropagation(); equipMartial('${item.id}', 'xinfa')" ${isEquipped || gameData.equippedXinfa.length >= 3 && !isEquipped ? 'disabled' : ''}>
+                  ${isEquipped ? '已装备' : gameData.equippedXinfa.length >= 3 ? '已满' : '装备'}
+                </button>
+                <button class="bag-btn" onclick="event.stopPropagation(); practiceMartial('${item.id}', 'xinfa')" ${!canPractice ? 'disabled' : ''}>
+                  ${!canPractice ? '已满' : '修炼'}
+                </button>
+              </div>
+            </div>
+            <div class="bag-stats-row">
+              <div>品质: <span class="${MARTIAL_QUALITY_COLORS[xf.quality]}">${MARTIAL_QUALITIES[xf.quality]}品</span></div>
+              <div>修炼: <span>${item.practiceCount}/10</span></div>
+            </div>
+            <div class="bag-progress-bar">
+              <div class="bag-progress-fill" style="width:${item.practiceCount * 10}%"></div>
+            </div>
+            <div class="bag-stats-row">
+              <div>❤<span>+${xf.stats.hp}</span></div>
+              <div>⚔️<span>+${xf.stats.atk}</span></div>
+              <div>🛡️<span>+${xf.stats.def}</span></div>
+              <div>⚡<span>+${xf.stats.spd}</span></div>
+            </div>
+            ${!canPractice ? '<div style="text-align:center;color:#2ECC71;font-size:12px;margin-top:5px;">✨ 已大圆满</div>' : `<div class="practice-timer">修炼时间: ${practiceTime}秒</div>`}
+            ${item.practiceCount > 0 ? '<div style="text-align:center;color:#888;font-size:11px;margin-top:3px;">双击可替换装备中的武功</div>' : ''}
+          </div>`;
+        }
+        container.innerHTML += `</div></div>`;
+        }
+      } else if (type === 'gongfa') {
+        // 功法背包（按品质分类展示）
+        const gongfaItems = gameData.martialInventory.filter(m => m.type === 'gongfa');
+        if (gongfaItems.length === 0) {
+          container.innerHTML = '<div style="text-align:center;color:#888;padding:40px;">尚未购买任何功法，快去武功商店看看吧！</div>';
+          return;
+        }
+        container.innerHTML = '';
+        // 按品质分组（从高到低：天>地>玄>黄>人）
+        const qualityGroups = {};
+        for (let q = 4; q >= 0; q--) {
+          qualityGroups[q] = [];
+        }
+        for (let item of gongfaItems) {
+          const gf = ALL_GONGFA.find(g => g.id === item.id);
+          if (gf && qualityGroups[gf.quality] !== undefined) {
+            qualityGroups[gf.quality].push(item);
+          }
+        }
+        // 渲染每个品质分组
+        const martialQualityNames = ['人', '黄', '玄', '地', '天'];
+        const martialQualityColors = ['#9E9E9E', '#4CAF50', '#2196F3', '#9C27B0', '#FF9800'];
+        for (let q = 4; q >= 0; q--) {
+          if (qualityGroups[q].length === 0) continue;
+          container.innerHTML += `<div class="bag-quality-section">
+            <div class="bag-quality-header" style="border-left: 4px solid ${martialQualityColors[q]}; padding-left: 10px; margin: 15px 0 10px 0;">
+              <span style="color:${martialQualityColors[q]}; font-weight:bold; font-size:16px;">${martialQualityNames[q]}品功法</span>
+              <span style="color:#888; font-size:12px; margin-left:10px;">(${qualityGroups[q].length}部)</span>
+            </div>
+            <div class="bag-items-grid">`;
+          for (let item of qualityGroups[q]) {
+            const gf = ALL_GONGFA.find(g => g.id === item.id);
+            if (!gf) continue;
+            const isEquipped = gameData.equippedGongfa.includes(item.id);
+            const canPractice = item.practiceCount < 10;
+            const practiceTime = calculatePracticeTime('gongfa', gf.quality);
+            const currentDamage = Math.floor(gf.damage * item.practiceCount / 10);
+            container.innerHTML += `<div class="bag-item-card ${item.practiceCount === 0 ? 'practice-0' : ''} ${isEquipped ? 'equipped' : ''}" ondblclick="startMartialReplace('${item.id}', 'gongfa')">
+              <div class="bag-item-header">
+                <span class="bag-item-name">${gf.emoji} ${gf.name}</span>
+                <div class="bag-item-actions">
+                  <button class="bag-btn" onclick="event.stopPropagation(); equipMartial('${item.id}', 'gongfa')" ${isEquipped || gameData.equippedGongfa.length >= 5 && !isEquipped ? 'disabled' : ''}>
+                    ${isEquipped ? '已装备' : gameData.equippedGongfa.length >= 5 ? '已满' : '装备'}
+                  </button>
+                  <button class="bag-btn" onclick="event.stopPropagation(); practiceMartial('${item.id}', 'gongfa')" ${!canPractice ? 'disabled' : ''}>
+                    ${!canPractice ? '已满' : '修炼'}
+                  </button>
+                </div>
+              </div>
+              <div class="bag-stats-row">
+                <div>品质: <span class="${MARTIAL_QUALITY_COLORS[gf.quality]}">${MARTIAL_QUALITIES[gf.quality]}品</span></div>
+                <div>修炼: <span>${item.practiceCount}/10</span></div>
+                <div>当前: <span>${item.practiceCount > 0 ? '1/' + (10/item.practiceCount).toFixed(0) + '威力' : '未修炼'}</span></div>
+              </div>
+              <div class="bag-progress-bar">
+                <div class="bag-progress-fill" style="width:${item.practiceCount * 10}%"></div>
+            </div>
+            <div class="bag-stats-row">
+              <div>伤害: <span>${currentDamage.toLocaleString()}</span></div>
+              <div>冷却: <span>${gf.cooldown}秒</span></div>
+              <div>满级: <span>${gf.damage.toLocaleString()}</span></div>
+            </div>
+            ${!canPractice ? '<div style="text-align:center;color:#2ECC71;font-size:12px;margin-top:5px;">✨ 已大圆满</div>' : `<div class="practice-timer">修炼时间: ${practiceTime}秒</div>`}
+            ${item.practiceCount > 0 ? '<div style="text-align:center;color:#888;font-size:11px;margin-top:3px;">双击可替换装备中的武功</div>' : ''}
+          </div>`;
+        }
+        container.innerHTML += `</div></div>`;
+        }
+      } else if (type === 'avatar') {
+        // 头像背包
+        container.innerHTML = '<div style="text-align:center;color:#888;font-size:12px;margin-bottom:15px;">点击已拥有的头像即可更换当前头像</div>';
+        
+        // 渲染所有已拥有的头像
+        for (let avatarId of gameData.ownedAvatars) {
+          const emoji = getAvatarEmoji(avatarId);
+          const name = getAvatarName(avatarId);
+          const isEquipped = gameData.currentAvatar === avatarId;
+          
+          container.innerHTML += `<div class="avatar-card ${isEquipped ? 'equipped' : 'owned'}" onclick="equipAvatar('${avatarId}')" style="cursor:pointer;">
+            <div class="avatar-emoji">${emoji}</div>
+            <div class="avatar-name">${name}</div>
+            ${isEquipped ? '<div class="avatar-equipped-badge">✓ 已装备</div>' : '<div class="avatar-owned-badge">点击装备</div>'}
+          </div>`;
+        }
+      }
+    }
+
+    // 计算修炼时间（心法按功法总值，功法按品质）
+    function calculatePracticeTime(type, quality) {
+      if (type === 'xinfa') {
+        // 心法修炼时间 = 基础时间 * (1 + 功法总值/100000)
+        const totalGongfaValue = gameData.martialInventory
+          .filter(m => m.type === 'gongfa')
+          .reduce((sum, item) => {
+            const gf = ALL_GONGFA.find(g => g.id === item.id);
+            return sum + (gf ? gf.price : 0);
+          }, 0);
+        const baseTime = 5 + quality * 3;
+        return Math.ceil(baseTime * (1 + totalGongfaValue / 500000));
+      } else {
+        // 功法修炼时间 = 基础时间
+        return 3 + quality * 2;
+      }
+    }
+
+    // 修炼武功
+    function practiceMartial(id, type) {
+      const item = gameData.martialInventory.find(m => m.id === id && m.type === type);
+      if (!item || item.practiceCount >= 10) return;
+      const practiceTime = calculatePracticeTime(type, type === 'xinfa' ? ALL_XINFA.find(x => x.id === id)?.quality : ALL_GONGFA.find(g => g.id === id)?.quality);
+      showNotification('修炼中...', `需要 ${practiceTime} 秒`);
+      // 模拟修炼（实际应用中需要定时器）
+      setTimeout(() => {
+        item.practiceCount++;
+        saveData();
+        renderBagContent(currentBagTab);
+        showNotification('修炼完成', `${type === 'xinfa' ? ALL_XINFA.find(x => x.id === id)?.name : ALL_GONGFA.find(g => g.id === id)?.name} 进度: ${item.practiceCount}/10`);
+      }, practiceTime * 1000);
+    }
+
+    // 装备武功
+    function equipMartial(id, type) {
+      const martialData = type === 'xinfa' ? ALL_XINFA.find(m => m.id === id) : ALL_GONGFA.find(m => m.id === id);
+      const martialName = martialData ? martialData.name : '未知武功';
+      
+      if (type === 'xinfa') {
+        // 检查是否已装备（重复检测）
+        if (gameData.equippedXinfa.includes(id)) {
+          showNotification('重复装备', `【${martialName}】已在心法栏中，不可重复装备`);
+          return;
+        }
+        if (gameData.equippedXinfa.length >= 3) {
+          showNotification('装备已满', '最多只能装备3个心法');
+          return;
+        }
+        // 先找空位填充，没有则push到末尾
+        const emptyIdx = gameData.equippedXinfa.indexOf(null);
+        if (emptyIdx > -1) {
+          gameData.equippedXinfa[emptyIdx] = id;
+        } else {
+          gameData.equippedXinfa.push(id);
+        }
+      } else {
+        // 检查是否已装备（重复检测）
+        if (gameData.equippedGongfa.includes(id)) {
+          showNotification('重复装备', `【${martialName}】已在功法栏中，不可重复装备`);
+          return;
+        }
+        if (gameData.equippedGongfa.length >= 5) {
+          showNotification('装备已满', '最多只能装备5个功法');
+          return;
+        }
+        // 先找空位填充，没有则push到末尾
+        const emptyIdx = gameData.equippedGongfa.indexOf(null);
+        if (emptyIdx > -1) {
+          gameData.equippedGongfa[emptyIdx] = id;
+        } else {
+          gameData.equippedGongfa.push(id);
+        }
+      }
+      saveData();
+      renderBattleMartialSlots();
+      renderBagContent(currentBagTab);
+      updateBattleStats();
+      showNotification('装备成功', '武功已装备');
+    }
+
+    // 开始武功替换流程
+    function startMartialReplace(id, type) {
+      const item = gameData.martialInventory.find(m => m.id === id && m.type === type);
+      if (!item || item.practiceCount === 0) {
+        showNotification('无法替换', '该武功尚未修炼，至少需要修炼1次');
+        return;
+      }
+      // 检查是否已装备
+      const isEquipped = type === 'xinfa' ? gameData.equippedXinfa.includes(id) : gameData.equippedGongfa.includes(id);
+      if (!isEquipped) {
+        showNotification('提示', '请先装备该武功后再进行替换');
+        return;
+      }
+      gameData.martialReplaceMode = { sourceId: id, sourceType: type };
+      saveData();
+      renderBattleMartialSlots();
+      showNotification('替换模式', '点击要替换掉的武功进行替换');
+    }
+
+    // 装备背包中的装备
+    function toggleEquipInBag(equipId) {
+      // 获取装备信息
+      const equipData = ALL_EQUIPMENTS.find(e => e.id === equipId);
+      if (!equipData) return;
+      
+      const equipType = equipData.type;
+      const equipName = equipData.name;
+      const slotName = EQUIP_TYPES.find(t => t.id === equipType)?.name || equipType;
+      
+      // 检查该装备是否已在某槽位（通过ID查找）
+      const existingSlot = Object.keys(gameData.equipment).find(s => gameData.equipment[s] === equipId);
+      
+      if (existingSlot) {
+        // 该装备已在装备栏，卸下
+        gameData.equipment[existingSlot] = null;
+        showNotification('卸下装备', `【${equipName}】已卸下`);
+      } else {
+        // 检查该槽位是否已有其他装备
+        const currentEquippedId = gameData.equipment[equipType];
+        
+        if (currentEquippedId) {
+          // 该槽位已有其他装备，检查是否是同类（同一装备ID）
+          if (currentEquippedId === equipId) {
+            // 理论上不会走到这里，因为上面已经检查过
+            showNotification('提示', '该装备已在装备栏中');
+            return;
+          }
+          // 该槽位有其他装备，自动替换
+          const oldEquip = ALL_EQUIPMENTS.find(e => e.id === currentEquippedId);
+          gameData.equipment[equipType] = equipId;
+          showNotification('装备替换', `${oldEquip ? oldEquip.name : '旧装备'} → 【${equipName}】`);
+        } else {
+          // 槽位为空，直接装备
+          gameData.equipment[equipType] = equipId;
+          showNotification('装备成功', `【${equipName}】已穿戴至${slotName}`);
+        }
+      }
+      saveData();
+      renderBagContent('equip');
+      updateBattleStats();
+    }
+
+    let currentEquipView = 'quality'; // 默认按品质展示
+
+    function switchEquipView(view) {
+      currentEquipView = view;
+      document.getElementById('equip-view-quality').classList.toggle('active', view === 'quality');
+      document.getElementById('equip-view-type').classList.toggle('active', view === 'type');
+      renderBattleEquipShop();
+    }
+
+    function renderBattleEquipShop() {
+      const grid = document.getElementById('battle-equip-shop');
+      grid.innerHTML = '';
+      
+      if (currentEquipView === 'quality') {
+        // 按品质展示
+        for (let q = 0; q < 8; q++) {
+          const qualityEquip = ALL_EQUIPMENTS.filter(e => e.quality === q);
+          if (qualityEquip.length > 0) {
+            const qualityColors = ['#aaa', '#8ecf55', '#5bc0de', '#4da3ff', '#9b59b6', '#e74c3c', '#f39c12', 'linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f)'];
+            grid.innerHTML += `<div style="grid-column:1/-1;color:${typeof qualityColors[q] === 'string' && qualityColors[q].startsWith('#') ? qualityColors[q] : '#FFD700'};font-size:14px;margin:12px 0 8px;font-weight:bold;">【${QUALITIES[q]}品装备】</div>`;
+            for (let e of qualityEquip) {
+              const owned = gameData.ownedEquip.includes(e.id);
+              const equipped = Object.values(gameData.equipment).includes(e.id);
+              grid.innerHTML += `<div class="battle-item-card ${owned || equipped ? 'owned' : ''}" onclick="buyBattleEquip('${e.id}')">
+                <div class="battle-item-emoji">${e.emoji}</div>
+                <div class="battle-item-name">${e.name}</div>
+                <div class="battle-item-quality ${QUALITY_COLORS[e.quality]}">${QUALITIES[e.quality]}品</div>
+                <div class="battle-item-price">${owned || equipped ? '已拥有' : e.price.toLocaleString() + '💰'}</div>
+                <div class="battle-item-stats">+${e.stats.hp}❤ +${e.stats.atk}⚔️</div>
+              </div>`;
+            }
+          }
+        }
+      } else {
+        // 按类型展示
+        for (let t of EQUIP_TYPES) {
+          const typeEquip = ALL_EQUIPMENTS.filter(e => e.type === t.id);
+          grid.innerHTML += `<div style="grid-column:1/-1;color:#FFD700;font-size:14px;margin:12px 0 8px;font-weight:bold;">【${t.emoji} ${t.name}】</div>`;
+          for (let e of typeEquip) {
+            const owned = gameData.ownedEquip.includes(e.id);
+            const equipped = Object.values(gameData.equipment).includes(e.id);
+            grid.innerHTML += `<div class="battle-item-card ${owned || equipped ? 'owned' : ''}" onclick="buyBattleEquip('${e.id}')">
+              <div class="battle-item-emoji">${e.emoji}</div>
+              <div class="battle-item-name">${e.name}</div>
+              <div class="battle-item-quality ${QUALITY_COLORS[e.quality]}">${QUALITIES[e.quality]}品</div>
+              <div class="battle-item-price">${owned || equipped ? '已拥有' : e.price.toLocaleString() + '💰'}</div>
+              <div class="battle-item-stats">+${e.stats.hp}❤ +${e.stats.atk}⚔️</div>
+            </div>`;
+          }
+        }
+      }
+    }
+
+    // ============ 头像商店渲染 ============
+    function renderAvatarShop() {
+      const grid = document.getElementById('avatar-shop-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      
+      // 添加默认头像提示
+      grid.innerHTML += `<div style="grid-column:1/-1;color:#888;font-size:12px;margin-bottom:10px;">🦸 默认头像已拥有，点击即可装备</div>`;
+      
+      for (let avatar of avatarShop) {
+        const owned = gameData.ownedAvatars.includes(avatar.id);
+        const equipped = gameData.currentAvatar === avatar.id;
+        
+        let cardClass = 'avatar-card';
+        if (equipped) cardClass += ' equipped';
+        else if (owned) cardClass += ' owned';
+        
+        let statusHtml = '';
+        if (equipped) {
+          statusHtml = '<div class="avatar-equipped-badge">✓ 已装备</div>';
+        } else if (owned) {
+          statusHtml = '<div class="avatar-owned-badge">已拥有</div>';
+        } else {
+          statusHtml = `<div class="avatar-price">${avatar.price.toLocaleString()} 💰</div>`;
+        }
+        
+        grid.innerHTML += `<div class="${cardClass}" onclick="handleAvatarClick('${avatar.id}')">
+          <div class="avatar-emoji">${avatar.emoji}</div>
+          <div class="avatar-name">${avatar.name}</div>
+          <div class="avatar-desc">${avatar.desc}</div>
+          ${statusHtml}
+        </div>`;
+      }
+    }
+
+    // 处理头像点击
+    function handleAvatarClick(avatarId) {
+      if (avatarId === 'avatar_default') {
+        equipAvatar('avatar_default');
+        return;
+      }
+      
+      if (gameData.ownedAvatars.includes(avatarId)) {
+        // 已拥有，直接装备
+        equipAvatar(avatarId);
+      } else {
+        // 未拥有，购买
+        buyAvatar(avatarId);
+      }
+    }
+
+    // 心法商店渲染
+    function renderBattleXinfaShop() {
+      const grid = document.getElementById('battle-xinfa-shop');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      // 心法按品质分行
+      for (let q = 0; q < 5; q++) {
+        const xinfaOfQuality = ALL_XINFA.filter(x => x.quality === q);
+        if (xinfaOfQuality.length === 0) continue;
+        grid.innerHTML += `<div style="grid-column:1/-1;color:${q < 2 ? '#aaa' : q < 4 ? '#88f' : '#f80'};font-size:14px;margin:12px 0 8px;font-weight:bold;">【${MARTIAL_QUALITIES[q]}品心法】</div>`;
+        for (let xf of xinfaOfQuality) {
+          const owned = gameData.martialInventory.find(m => m.id === xf.id && m.type === 'xinfa');
+          grid.innerHTML += `<div class="battle-item-card ${owned ? 'owned' : ''}" onclick="buyBattleXinfa('${xf.id}')">
+            <div class="battle-item-emoji">📜</div><div class="battle-item-name">${xf.name}</div>
+            <div class="battle-item-quality ${MARTIAL_QUALITY_COLORS[xf.quality]}">${MARTIAL_QUALITIES[xf.quality]}品</div>
+            <div class="battle-item-price">${owned ? (owned.practiceCount > 0 ? '修炼中' : '待修炼') : xf.price.toLocaleString() + '💰'}</div>
+            <div class="battle-item-stats">+${xf.stats.hp}❤ +${xf.stats.atk}⚔️</div>
+          </div>`;
+        }
+      }
+    }
+
+    // 功法商店渲染
+    function renderBattleGongfaShop() {
+      const grid = document.getElementById('battle-gongfa-shop');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      // 功法按品质分行
+      for (let q = 0; q < 5; q++) {
+        const gongfaOfQuality = ALL_GONGFA.filter(g => g.quality === q);
+        if (gongfaOfQuality.length === 0) continue;
+        grid.innerHTML += `<div style="grid-column:1/-1;color:${q < 2 ? '#aaa' : q < 4 ? '#88f' : '#f80'};font-size:14px;margin:12px 0 8px;font-weight:bold;">【${MARTIAL_QUALITIES[q]}品功法】</div>`;
+        for (let gf of gongfaOfQuality) {
+          const owned = gameData.martialInventory.find(m => m.id === gf.id && m.type === 'gongfa');
+          grid.innerHTML += `<div class="battle-item-card ${owned ? 'owned' : ''}" onclick="buyBattleGongfa('${gf.id}')">
+            <div class="battle-item-emoji">📖</div><div class="battle-item-name">${gf.name}</div>
+            <div class="battle-item-quality ${MARTIAL_QUALITY_COLORS[gf.quality]}">${MARTIAL_QUALITIES[gf.quality]}品</div>
+            <div class="battle-item-price">${owned ? (owned.practiceCount > 0 ? '修炼中' : '待修炼') : gf.price.toLocaleString() + '💰'}</div>
+            <div class="battle-item-stats">伤害${gf.damage.toLocaleString()} 冷却${gf.cooldown}秒</div>
+          </div>`;
+        }
+      }
+    }
+
+    // 兼容旧函数名
+    function renderBattleMartialShop() {
+      renderBattleXinfaShop();
+      renderBattleGongfaShop();
+    }
+
+    function buyBattleEquip(id) {
+      if (gameData.ownedEquip.includes(id) || Object.values(gameData.equipment).includes(id)) { showNotification('提示', '已拥有此装备'); return; }
+      const e = ALL_EQUIPMENTS.find(i => i.id === id);
+      if (gameData.userGold < e.price) { showNotification('金币不足', `需要 ${e.price} 金币`); return; }
+      gameData.userGold -= e.price; gameData.ownedEquip.push(id); saveData(); updateUI(); renderBattleEquipShop(); showNotification('购买成功', `${e.name} 🏆 已放入背包`);
+    }
+
+    function buyBattleXinfa(id) {
+      // 检查是否已购买
+      if (gameData.martialInventory.find(m => m.id === id && m.type === 'xinfa')) { showNotification('提示', '已拥有此心法'); return; }
+      const xf = ALL_XINFA.find(i => i.id === id);
+      if (gameData.userGold < xf.price) { showNotification('金币不足', `需要 ${xf.price} 金币`); return; }
+      gameData.userGold -= xf.price;
+      // 添加到背包（未修炼状态）
+      gameData.martialInventory.push({ id, type: 'xinfa', practiceCount: 0, isEquipped: false });
+      saveData(); updateUI(); updateBattleStats(); renderBattleXinfaShop(); showNotification('购买成功', `${xf.name} 📜 请去背包修炼`);
+    }
+
+    function buyBattleGongfa(id) {
+      // 检查是否已购买
+      if (gameData.martialInventory.find(m => m.id === id && m.type === 'gongfa')) { showNotification('提示', '已拥有此功法'); return; }
+      const gf = ALL_GONGFA.find(i => i.id === id);
+      if (gameData.userGold < gf.price) { showNotification('金币不足', `需要 ${gf.price} 金币`); return; }
+      gameData.userGold -= gf.price;
+      // 添加到背包（未修炼状态）
+      gameData.martialInventory.push({ id, type: 'gongfa', practiceCount: 0, isEquipped: false });
+      saveData(); updateUI(); renderBattleGongfaShop(); showNotification('购买成功', `${gf.name} 📖 请去背包修炼`);
+    }
+
+    // ============ 头像系统 ============
+    function buyAvatar(avatarId) {
+      // 检查是否已拥有
+      if (gameData.ownedAvatars.includes(avatarId)) { showNotification('提示', '已拥有此头像'); return; }
+      const avatar = avatarShop.find(a => a.id === avatarId);
+      if (!avatar) { showNotification('错误', '头像不存在'); return; }
+      if (gameData.userGold < avatar.price) { showNotification('金币不足', `需要 ${avatar.price} 金币`); return; }
+      gameData.userGold -= avatar.price;
+      gameData.ownedAvatars.push(avatarId);
+      saveData(); updateUI(); renderAvatarShop(); showNotification('购买成功', `${avatar.emoji} ${avatar.name} 已获得！`);
+    }
+
+    function equipAvatar(avatarId) {
+      if (!gameData.ownedAvatars.includes(avatarId)) { showNotification('提示', '请先购买此头像'); return; }
+      gameData.currentAvatar = avatarId;
+      saveData(); updateUI(); renderBagContent('avatar'); showNotification('更换成功', `头像已更换为 ${getAvatarEmoji(avatarId)}`);
+    }
+
+    function getAvatarEmoji(avatarId) {
+      if (avatarId === 'avatar_default') return '🦸';
+      const avatar = avatarShop.find(a => a.id === avatarId);
+      return avatar ? avatar.emoji : '🦸';
+    }
+
+    function getAvatarName(avatarId) {
+      if (avatarId === 'avatar_default') return '火柴人';
+      const avatar = avatarShop.find(a => a.id === avatarId);
+      return avatar ? avatar.name : '火柴人';
+    }
+
+    function startBattleTimer() { 
+      setInterval(() => { 
+        if (gameData.currentEvent || gameData.dungeonMode) return; 
+        gameData.eventTimer--; 
+        const t = document.getElementById('battle-timer'); 
+        if (t) {
+          if (gameData.eventTimer >= 60) {
+            t.textContent = `下一事件: ${Math.floor(gameData.eventTimer / 60)}分${gameData.eventTimer % 60}秒`;
+          } else {
+            t.textContent = `下一事件: ${gameData.eventTimer}秒`;
+          }
+        }
+        if (gameData.eventTimer <= 0) triggerBattleEvent(); 
+      }, 1000); 
+    }
+
+    function resetEventTimer() {
+      gameData.eventTimer = Math.floor(60 + Math.random() * 540); // 60-600秒 (1-10分钟)
+    }
+
+    // ============ 副本系统 ============
+    function updateDungeonUI() {
+      const levelDisplay = document.getElementById('dungeon-level-display');
+      const progressBar = document.getElementById('dungeon-progress-bar');
+      const startBtn = document.getElementById('dungeon-start-btn');
+      const infoDiv = document.getElementById('dungeon-info');
+      
+      if (levelDisplay) levelDisplay.textContent = `第${gameData.dungeonLevel}关`;
+      if (progressBar) progressBar.style.width = `${gameData.dungeonLevel}%`;
+      if (startBtn) {
+        startBtn.textContent = gameData.dungeonLevel >= 100 ? '🏆 已通关所有关卡！' : `🎮 开始挑战第${gameData.dungeonLevel}关`;
+        startBtn.disabled = gameData.dungeonLevel >= 100;
+      }
+      
+      // 显示当前关卡敌人信息
+      if (infoDiv) {
+        const enemy = generateDungeonEnemy(gameData.dungeonLevel);
+        infoDiv.innerHTML = `
+          <div>🏰 第${gameData.dungeonLevel}关</div>
+          <div style="margin-top:8px;">
+            <span style="color:#E74C3C;">❤ ${enemy.enemyHp}</span> 
+            <span style="color:#E67E22;">⚔️ ${enemy.enemyAtk}</span> 
+            <span style="color:#3498DB;">🛡️ ${enemy.enemyDef}</span> 
+            <span style="color:#9B59B6;">⚡ ${enemy.enemySpd}</span>
+          </div>
+          <div style="margin-top:5px;font-size:13px;">通关奖励：<span style="color:#FFD700;">${enemy.reward}💰</span></div>
+        `;
+      }
+    }
+
+    function startDungeon() {
+      if (gameData.dungeonLevel >= 100) {
+        showNotification('恭喜通关！', '您已通关所有副本关卡！');
+        return;
+      }
+      // 不再要求先处理突发事件，可直接挑战副本
+      gameData.dungeonMode = true;
+      const enemy = generateDungeonEnemy(gameData.dungeonLevel);
+      gameData.currentEvent = enemy;
+      
+      document.getElementById('battle-popup-title').textContent = `🏰 第${enemy.level}关：${enemy.title}`;
+      document.getElementById('battle-popup-desc').innerHTML = `
+        副本守关者<br><br>
+        ❤ 血量: ${enemy.enemyHp}<br>
+        ⚔️ 攻击: ${enemy.enemyAtk}<br>
+        🛡️ 防御: ${enemy.enemyDef}<br>
+        ⚡ 速度: ${enemy.enemySpd}<br><br>
+        通关奖励: <span style="color:#FFD700;">${enemy.reward}💰</span>
+      `;
+      document.getElementById('battle-event-popup').classList.add('show');
+    }
+
+    function triggerBattleEvent() {
+      if (gameData.currentEvent) return;
+      const event = generateRandomEvent();
+      gameData.currentEvent = event;
+      document.getElementById('battle-popup-title').textContent = '⚔️ ' + event.title;
+      document.getElementById('battle-popup-desc').innerHTML = event.desc + '<br>敌人属性：' + event.enemyHp + '❤ ' + event.enemyAtk + '⚔️';
+      document.getElementById('battle-event-popup').classList.add('show');
+    }
+
+
+    // 播放角色攻击动画
+    function playAttackAnimation(isPlayer, isSkill) {
+      const attackerEl = document.getElementById(isPlayer ? 'player-char' : 'enemy-char');
+      const targetEl = document.getElementById(isPlayer ? 'enemy-char' : 'player-char');
+      const duration = isSkill ? 700 : 400;
+      
+      if (attackerEl) {
+        attackerEl.classList.remove('player-attacking', 'enemy-attacking', 'player-skill-attacking', 'enemy-skill-attacking');
+        void attackerEl.offsetWidth;
+        attackerEl.classList.add(isSkill
+          ? (isPlayer ? 'player-skill-attacking' : 'enemy-skill-attacking')
+          : (isPlayer ? 'player-attacking' : 'enemy-attacking'));
+        setTimeout(() => {
+          attackerEl.classList.remove('player-attacking', 'enemy-attacking', 'player-skill-attacking', 'enemy-skill-attacking');
+        }, duration);
+        
+        // 技能时添加特效光环
+        if (isSkill) {
+          const glow = document.createElement('div');
+          glow.className = 'skill-glow';
+          glow.style.left = attackerEl.offsetLeft + 'px';
+          glow.style.top = attackerEl.offsetTop + 'px';
+          attackerEl.parentElement.appendChild(glow);
+          setTimeout(() => glow.remove(), 500);
+        }
+      }
+      
+      // 被攻击者受击抖动
+      if (targetEl) {
+        setTimeout(() => {
+          targetEl.classList.remove('player-hit', 'enemy-hit');
+          void targetEl.offsetWidth;
+          targetEl.classList.add(isPlayer ? 'enemy-hit' : 'player-hit');
+          setTimeout(() => {
+            targetEl.classList.remove('player-hit', 'enemy-hit');
+          }, 400);
+        }, isSkill ? 350 : 180);
+      }
+    }
+
+    // 发动已装备的功法（每个功法2.5%概率），返回发动的功法列表和总威力
+    function tryActivateGongfa() {
+      let totalPower = 0;
+      let skillsActivated = [];
+      for (let id of gameData.equippedGongfa) {
+        if (Math.random() < 0.025) { // 2.5%概率
+          const gf = ALL_GONGFA.find(g => g.id === id);
+          const martialItem = gameData.martialInventory.find(m => m.id === id && m.type === 'gongfa');
+          if (gf && martialItem) {
+            const power = Math.floor(gf.damage * martialItem.practiceCount / 10);
+            totalPower += power;
+            skillsActivated.push({ name: gf.name, emoji: gf.emoji, power });
+          }
+        }
+      }
+      return { activated: skillsActivated, totalPower };
+    }
+
+    async function startBattle(event) {
+      const overlay = document.getElementById('battle-overlay');
+      const playerHpEl = document.getElementById('player-hp-fill');
+      const enemyHpEl = document.getElementById('enemy-hp-fill');
+      const logEl = document.getElementById('battle-log');
+      const resultEl = document.getElementById('battle-result');
+      overlay.classList.add('active');
+      logEl.innerHTML = ''; resultEl.classList.remove('show'); resultEl.textContent = '';
+
+      const stats = getBattleStats();
+      let playerHp = stats.hp, enemyHp = event.enemyHp;
+      const enemyDef = event.enemyDef || 0;
+      document.getElementById('enemy-char').textContent = event.enemy;
+      document.getElementById('enemy-name').textContent = event.title.replace('袭击', '').replace('出没', '').replace('恩怨', '').replace('挑战', '');
+      enemyHpEl.style.width = '100%'; playerHpEl.style.width = '100%';
+
+      function addLog(text) { logEl.innerHTML += `<div class="battle-log-text">${text.replace(/\n/g, '<br>')}</div>`; logEl.scrollTop = logEl.scrollHeight; }
+      addLog(`⚔️ 战斗开始！`);
+
+      while (playerHp > 0 && enemyHp > 0) {
+        await new Promise(r => setTimeout(r, 800));
+
+        // --- 玩家回合 ---
+        const { activated, totalPower } = tryActivateGongfa();
+        const isSkill = activated.length > 0;
+        let damage = 0;
+
+        if (isSkill) {
+          // 功法触发：伤害 = 攻击力 + 功法威力 - 敌方防御
+          const baseAtk = stats.atk + Math.floor(Math.random() * 5);
+          damage = Math.max(1, baseAtk + totalPower - enemyDef);
+          enemyHp = Math.max(0, enemyHp - damage);
+          enemyHpEl.style.width = (enemyHp / event.enemyHp * 100) + '%';
+          playAttackAnimation(true, true); // 技能动画
+          const lines = activated.map(x => `  ${x.emoji}${x.name} +${x.power}`).join('\n');
+          addLog(`🔥 功法共鸣发动！\n${lines}\n  奕冰发动总攻！造成 ${damage} 点伤害`);
+        } else {
+          // 普通攻击：伤害 = 攻击力 - 敌方防御
+          damage = Math.max(1, stats.atk + Math.floor(Math.random() * 5) - enemyDef);
+          enemyHp = Math.max(0, enemyHp - damage);
+          enemyHpEl.style.width = (enemyHp / event.enemyHp * 100) + '%';
+          playAttackAnimation(true, false); // 普通攻击动画
+          addLog(`🦸 奕冰攻击！造成 ${damage} 点伤害`);
+        }
+
+        if (enemyHp <= 0) break;
+        await new Promise(r => setTimeout(r, 800));
+
+        // --- 敌人回合 ---
+        const eAtk = Math.max(1, event.enemyAtk - Math.floor(stats.def / 3));
+        playerHp = Math.max(0, playerHp - eAtk);
+        playerHpEl.style.width = (playerHp / stats.hp * 100) + '%';
+        playAttackAnimation(false, false);
+        addLog(`${event.enemy} 反击！造成 ${eAtk} 点伤害`);
+      }
+
+      await new Promise(r => setTimeout(r, 500));
+      if (playerHp > 0) { 
+        resultEl.textContent = '🎉 战斗胜利！'; 
+        resultEl.style.color = '#FFD700'; 
+        
+        // 根据战斗类型计算胜利奖励
+        let rewardAmount = 0;
+        if (!event.isDungeon) {
+          // 突发事件战斗：胜利固定+1000金币
+          rewardAmount = 1000;
+          gameData.userGold += rewardAmount;
+          addLog(`⚡ 突发事件胜利！获得 ${rewardAmount} 💰`);
+        } else {
+          // 副本关卡战斗：胜利+当前持有金币的20%
+          rewardAmount = Math.floor(gameData.userGold * 0.2);
+          if (rewardAmount < 1) rewardAmount = 1; // 至少1金币
+          gameData.userGold += rewardAmount;
+          addLog(`🏰 副本关卡胜利！获得 ${rewardAmount} 💰（持有金币的20%）`);
+        }
+        
+        // 副本关卡通关
+        if (event.isDungeon && gameData.dungeonLevel < 100) {
+          gameData.dungeonLevel++;
+          addLog(`🎊 进入第${gameData.dungeonLevel}关！`);
+          updateDungeonUI();
+        } else if (event.isDungeon && gameData.dungeonLevel >= 100) {
+          addLog(`🏆 通关所有副本关卡！`);
+        }
+      }
+      else { 
+        resultEl.textContent = '💀 战败...'; 
+        resultEl.style.color = '#E74C3C'; 
+        
+        // 根据战斗类型计算失败惩罚
+        let penaltyAmount = 0;
+        if (!event.isDungeon) {
+          // 突发事件战斗：失败扣除当前持有金币的10%
+          penaltyAmount = Math.floor(gameData.userGold * 0.1);
+        } else {
+          // 副本关卡战斗：失败扣除当前持有金币的10%
+          penaltyAmount = Math.floor(gameData.userGold * 0.1);
+        }
+        if (penaltyAmount < 1) penaltyAmount = 1; // 至少扣1金币
+        gameData.userGold = Math.max(0, gameData.userGold - penaltyAmount);
+        
+        const battleType = event.isDungeon ? '副本关卡' : '突发事件';
+        addLog(`${battleType}战败！损失 ${penaltyAmount} 💰（持有金币的10%）`); 
+      }
+      resultEl.classList.add('show');
+      gameData.battleCooldown = {}; 
+      gameData.currentEvent = null; 
+      gameData.dungeonMode = false;
+      saveData(); 
+      updateUI();
+      resetEventTimer();
+      await new Promise(r => setTimeout(r, 2000));
+      overlay.classList.remove('active');
+    }
+
+    // ============ 股票系统 ============
+    // 公司名称素材库（用于递归生成新公司）
+    const companyNamePrefix = ['华', '中', '金', '银', '锦', '祥', '瑞', '龙', '凤', '天', '地', '宇', '星', '云', '海', '山', '河', '湖', '森', '竹'];
+    const companyNameMiddle = ['盛', '达', '富', '贵', '祥', '腾', '飞', '腾', '辉', '煌', '宏', '伟', '正', '诚', '信', '义'];
+    const companyNameSuffix = ['科技', '实业', '集团', '股份', '资本', '传媒', '能源', '医疗', '家居', '商超', '通信', '软件', '农业', '游戏', '工业', '物流', '旅游', '教育', '金融', '建设'];
+    const companyEmojis = ['🚀', '💎', '🏆', '⭐', '🌟', '✨', '🔥', '⚡', '🌊', '🌲', '🌸', '🎯', '🎲', '🎮', '📺', '💻', '🏥', '🏠', '🛒', '📡'];
+
+    function generateRandomCompany() {
+      // 随机生成一个新公司
+      const prefix = companyNamePrefix[Math.floor(Math.random() * companyNamePrefix.length)];
+      const middle = companyNameMiddle[Math.floor(Math.random() * companyNameMiddle.length)];
+      const suffix = companyNameSuffix[Math.floor(Math.random() * companyNameSuffix.length)];
+      const emoji = companyEmojis[Math.floor(Math.random() * companyEmojis.length)];
+      const name = prefix + middle + suffix;
+      const id = 'stock_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6);
+      // 新股发行价：300-1500之间随机
+      const price = Math.floor(Math.random() * 1200) + 300;
+      return { id, name, emoji, price, owned: 0 };
+    }
+
+    function getRandomNewStock() {
+      // 过滤掉已经在列表中的股票
+      const activeIds = gameData.stocks.map(s => s.id);
+      const available = newStockPool.filter(s => !activeIds.includes(s.id));
+      if (available.length === 0) {
+        // 如果新股票池用完，随机生成一个新公司（递归机制）
+        return generateRandomCompany();
+      }
+      const idx = Math.floor(Math.random() * available.length);
+      return { ...available[idx], owned: 0 };
+    }
+
+    function updateStockPrices() {
+      const delistedStocks = [];
+
+      gameData.stocks.forEach(stock => {
+        if (stock.delisted) return; // 退市的不处理
+
+        // 涨跌幅度 -20% 到 +20%
+        const changeRate = (Math.random() - 0.5) * 0.4; // -0.2 到 +0.2
+        stock.price = Math.round(stock.price * (1 + changeRate));
+
+        // 检测退市（价格小于等于0）
+        if (stock.price <= 0) {
+          stock.delisted = true;
+          stock.delistPrice = 0;
+          delistedStocks.push(stock.name);
+        }
+      });
+
+      // 退市后补充新股票
+      delistedStocks.forEach(() => {
+        const newStock = getRandomNewStock();
+        gameData.stocks.push(newStock);
+        showNotification('📈 新股上市！', `${newStock.name} 上市，发行价 ${newStock.price}金币`);
+      });
+
+      saveData();
+      updateStockPanelUI();
+    }
+
+    function renderStockPanel() {
+      // 创建股票面板
+      let stockPanel = document.getElementById('stock-panel');
+      if (!stockPanel) {
+        stockPanel = document.createElement('div');
+        stockPanel.id = 'stock-panel';
+        stockPanel.className = 'stock-section';
+        document.querySelector('.game-area').appendChild(stockPanel);
+      }
+
+      stockPanel.innerHTML = `
+        <div class="stock-header">
+          <span class="stock-title">📈 炒股</span>
+          <span class="stock-fee">手续费: 2金币/笔</span>
+        </div>
+        <div class="stock-list" id="stock-list"></div>
+      `;
+
+      updateStockPanelUI();
+    }
+
+    function updateStockPanelUI() {
+      const list = document.getElementById('stock-list');
+      if (!list) return;
+
+      list.innerHTML = gameData.stocks.map(stock => {
+        // 退市股票显示
+        if (stock.delisted) {
+          return `
+            <div class="stock-item delisted">
+              <div class="stock-info">
+                <span class="stock-emoji" style="filter:grayscale(100%);opacity:0.5">${stock.emoji}</span>
+                <div class="stock-name-wrap">
+                  <span class="stock-name">${stock.name}</span>
+                  <span class="stock-delist-notice">📉 股票退市通知</span>
+                  <span class="stock-delist-reason">因股价跌至${stock.delistPrice}金币，该股票退市</span>
+                </div>
+              </div>
+              <div class="stock-delist-info">退市价: ${stock.delistPrice}金币</div>
+            </div>
+          `;
+        }
+
+        const origPrice = stocksData.find(s => s.id === stock.id)?.price || stock.price;
+        const change = stock.price - origPrice;
+        const changePercent = ((change / origPrice) * 100).toFixed(1);
+        const changeColor = change >= 0 ? '#E74C3C' : '#27AE60';
+        const changeSign = change >= 0 ? '+' : '';
+
+        // 获取最新买入/卖出价
+        const lastBuy = stock.trades?.filter(t => t.type === 'buy').pop();
+        const lastSell = stock.trades?.filter(t => t.type === 'sell').pop();
+        const hasRecords = stock.trades && stock.trades.length > 0;
+
+        return `
+          <div class="stock-item">
+            <div class="stock-info">
+              <span class="stock-emoji">${stock.emoji}</span>
+              <div class="stock-name-wrap">
+                <span class="stock-name">${stock.name}</span>
+                <span class="stock-price">${stock.price}</span>
+                <span class="stock-change" style="color:${changeColor}">${changeSign}${changePercent}%</span>
+              </div>
+            </div>
+            <div class="stock-info-row">
+              ${lastBuy ? `<span class="trade-record buy">买:${lastBuy.price}×${lastBuy.qty}</span>` : ''}
+              ${lastSell ? `<span class="trade-record sell">卖:${lastSell.price}×${lastSell.qty}</span>` : ''}
+            </div>
+            <div class="stock-actions">
+              <input type="number" class="stock-qty" id="qty-${stock.id}" value="1" min="1" max="99">
+              <button class="stock-buy-btn" data-stock-id="${stock.id}" data-action="buy" ${gameData.userGold < stock.price + 2 ? 'disabled' : ''}>买</button>
+              <button class="stock-sell-btn" data-stock-id="${stock.id}" data-action="sell" ${stock.owned <= 0 ? 'disabled' : ''}>卖</button>
+              <span class="stock-owned">持${stock.owned}</span>
+              <button class="stock-record-btn ${hasRecords ? 'has-records' : ''}" data-stock-id="${stock.id}" title="交易记录">📋</button>
+            </div>
+          </div>
+          <div class="trade-detail-panel" id="trade-panel-${stock.id}">
+            <div class="trade-detail-content">
+              ${renderTradeDetail(stock)}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 绑定按钮事件
+      document.querySelectorAll('.stock-buy-btn').forEach(btn => {
+        btn.onclick = () => buyStock(btn.dataset.stockId);
+      });
+      document.querySelectorAll('.stock-sell-btn').forEach(btn => {
+        btn.onclick = () => sellStock(btn.dataset.stockId);
+      });
+      document.querySelectorAll('.stock-record-btn').forEach(btn => {
+        btn.onclick = () => toggleTradePanel(btn.dataset.stockId);
+      });
+    }
+
+    // 渲染交易记录详情
+    function renderTradeDetail(stock) {
+      if (!stock.trades || stock.trades.length === 0) {
+        return '<div class="trade-no-records">暂无交易记录</div>';
+      }
+
+      // 计算盈亏统计
+      let totalBuyCost = 0;
+      let totalBuyQty = 0;
+      let totalSellRevenue = 0;
+      let totalSellQty = 0;
+
+      stock.trades.forEach(t => {
+        if (t.type === 'buy') {
+          totalBuyCost += t.price * t.qty;
+          totalBuyQty += t.qty;
+        } else {
+          totalSellRevenue += t.price * t.qty;
+          totalSellQty += t.qty;
+        }
+      });
+
+      const avgBuyPrice = totalBuyQty > 0 ? Math.round(totalBuyCost / totalBuyQty) : 0;
+      const avgSellPrice = totalSellQty > 0 ? Math.round(totalSellRevenue / totalSellQty) : 0;
+      const profit = totalSellRevenue - totalBuyCost;
+      const profitClass = profit >= 0 ? 'profit' : 'loss';
+      const profitSign = profit >= 0 ? '+' : '';
+
+      const recordsHtml = stock.trades.slice().reverse().map((t, idx) => {
+        const total = t.type === 'buy' ? t.price * t.qty + 2 : t.price * t.qty - 2;
+        return `
+          <div class="trade-record-item ${t.type}">
+            <div class="trade-record-left">
+              <span class="trade-type-badge ${t.type}">${t.type === 'buy' ? '买入' : '卖出'}</span>
+              <span>${t.time}</span>
+            </div>
+            <div class="trade-record-right">
+              <div class="trade-record-price">@${t.price}</div>
+              <div class="trade-record-total">×${t.qty} = ${total}币</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="trade-detail-header">
+          <span class="trade-detail-title">📊 ${stock.name} 交易明细</span>
+          <span class="trade-close-btn" onclick="toggleTradePanel('${stock.id}')">收起</span>
+        </div>
+        <div class="trade-stat">
+          买入 ${totalBuyQty}股(均价${avgBuyPrice}) | 卖出 ${totalSellQty}股(均价${avgSellPrice}) |
+          <span class="trade-stat ${profitClass}">${profitSign}${profit}币</span>
+        </div>
+        <div class="trade-record-list">${recordsHtml}</div>
+      `;
+    }
+
+    // 展开/收起交易记录面板（保留旧功能以防万一）
+    function toggleTradePanel(stockId) {
+      openTradeWindow(stockId);
+    }
+
+    // 在新窗口打开交易记录
+    function openTradeWindow(stockId) {
+      const stock = gameData.stocks.find(s => s.id === stockId);
+      if (!stock) return;
+
+      const origPrice = stocksData.find(s => s.id === stock.id)?.price || stock.price;
+      const change = stock.price - origPrice;
+      const changePercent = ((change / origPrice) * 100).toFixed(1);
+
+      // 计算统计
+      let totalBuyCost = 0, totalBuyQty = 0, totalSellRevenue = 0, totalSellQty = 0;
+      if (stock.trades) {
+        stock.trades.forEach(t => {
+          if (t.type === 'buy') {
+            totalBuyCost += t.price * t.qty;
+            totalBuyQty += t.qty;
+          } else {
+            totalSellRevenue += t.price * t.qty;
+            totalSellQty += t.qty;
+          }
+        });
+      }
+      const avgBuyPrice = totalBuyQty > 0 ? Math.round(totalBuyCost / totalBuyQty) : 0;
+      const avgSellPrice = totalSellQty > 0 ? Math.round(totalSellRevenue / totalSellQty) : 0;
+      const profit = totalSellRevenue - totalBuyCost;
+
+      const records = stock.trades && stock.trades.length > 0
+        ? stock.trades.slice().reverse().map((t, i) => {
+            const total = t.type === 'buy' ? t.price * t.qty + 2 : t.price * t.qty - 2;
+            return `<tr class="${t.type}">
+              <td>${stock.trades.length - i}</td>
+              <td><span class="badge ${t.type}">${t.type === 'buy' ? '买入' : '卖出'}</span></td>
+              <td>${t.time}</td>
+              <td class="price">@${t.price}</td>
+              <td>×${t.qty}</td>
+              <td class="total">${total}币</td>
+            </tr>`;
+          }).join('')
+        : '<tr><td colspan="6" class="empty">暂无交易记录</td></tr>';
+
+      const html = `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>${stock.name} - 交易记录</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Microsoft YaHei', sans-serif;
+      background: linear-gradient(135deg, #1a0a0a 0%, #2d1515 100%);
+      color: #F5E6D3;
+      min-height: 100vh;
+      padding: 30px;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 2px solid #DAA520;
+    }
+    .stock-name { font-size: 28px; color: #FFD700; margin-bottom: 10px; }
+    .stock-info { color: rgba(245,230,211,0.8); font-size: 14px; }
+    .current-price { font-size: 24px; color: #FFD700; font-weight: bold; margin: 10px 0; }
+    .change { font-size: 14px; margin-left: 10px; }
+    .change.up { color: #E74C3C; }
+    .change.down { color: #27AE60; }
+    .stats {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      margin: 20px 0;
+      flex-wrap: wrap;
+    }
+    .stat-box {
+      background: rgba(0,0,0,0.3);
+      border: 2px solid #DAA520;
+      border-radius: 12px;
+      padding: 15px 25px;
+      text-align: center;
+      min-width: 140px;
+    }
+    .stat-label { font-size: 12px; color: rgba(245,230,211,0.7); margin-bottom: 5px; }
+    .stat-value { font-size: 18px; color: #FFD700; font-weight: bold; }
+    .stat-box.profit { border-color: #27AE60; }
+    .stat-box.profit .stat-value { color: #27AE60; }
+    .stat-box.loss { border-color: #E74C3C; }
+    .stat-box.loss .stat-value { color: #E74C3C; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      background: rgba(0,0,0,0.2);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    th {
+      background: #5C0000;
+      color: #FFD700;
+      padding: 12px;
+      text-align: left;
+      font-size: 13px;
+    }
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(218,165,32,0.2);
+      font-size: 13px;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr.buy td { border-left: 3px solid #E74C3C; }
+    tr.sell td { border-left: 3px solid #27AE60; }
+    .badge {
+      padding: 3px 10px;
+      border-radius: 4px;
+      font-weight: bold;
+      font-size: 12px;
+    }
+    .badge.buy { background: rgba(231,76,60,0.3); color: #E74C3C; }
+    .badge.sell { background: rgba(39,174,96,0.3); color: #27AE60; }
+    .price { color: #FFD700; font-weight: bold; }
+    .total { color: rgba(245,230,211,0.9); }
+    .empty { text-align: center; color: rgba(245,230,211,0.5); padding: 40px; }
+    .footer {
+      text-align: center;
+      margin-top: 30px;
+      color: rgba(245,230,211,0.5);
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="stock-name">${stock.emoji} ${stock.name}</div>
+    <div class="stock-info">交易记录详情</div>
+    <div class="current-price">
+      当前价：${stock.price}金币
+      <span class="change ${change >= 0 ? 'up' : 'down'}">${change >= 0 ? '+' : ''}${changePercent}%</span>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat-box">
+      <div class="stat-label">买入次数</div>
+      <div class="stat-value">${totalBuyQty > 0 ? stock.trades.filter(t=>t.type==='buy').length : 0}</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">买入总量</div>
+      <div class="stat-value">${totalBuyQty}股</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">买入均价</div>
+      <div class="stat-value">${avgBuyPrice}币</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">卖出总量</div>
+      <div class="stat-value">${totalSellQty}股</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">卖出均价</div>
+      <div class="stat-value">${avgSellPrice}币</div>
+    </div>
+    <div class="stat-box ${profit >= 0 ? 'profit' : 'loss'}">
+      <div class="stat-label">累计盈亏</div>
+      <div class="stat-value">${profit >= 0 ? '+' : ''}${profit}币</div>
+    </div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>类型</th>
+        <th>时间</th>
+        <th>单价</th>
+        <th>数量</th>
+        <th>总额</th>
+      </tr>
+    </thead>
+    <tbody>${records}</tbody>
+  </table>
+
+  <div class="footer">
+    奕冰木鱼 · 炒股交易记录<br>
+    持仓：${stock.owned}股 | 手续费：2金币/笔
+  </div>
+</body>
+</html>`;
+
+      const win = window.open('', '_blank', 'width=700,height=600,scrollbars=yes');
+      if (win) {
+        win.document.write(html);
+        win.document.close();
+      }
+    }
+
+    function buyStock(stockId) {
+      const stock = gameData.stocks.find(s => s.id === stockId);
+      if (!stock || stock.delisted) return;
+
+      const qtyInput = document.getElementById('qty-' + stockId);
+      const qty = Math.max(1, Math.min(99, parseInt(qtyInput.value) || 1));
+
+      const totalCost = stock.price * qty + 2; // 股价 × 数量 + 手续费
+      if (gameData.userGold < totalCost) {
+        showWarning('金币不足！');
+        return;
+      }
+
+      // 记录交易历史
+      if (!stock.trades) stock.trades = [];
+      stock.trades.push({
+        type: 'buy',
+        price: stock.price,
+        qty: qty,
+        time: new Date().toLocaleTimeString()
+      });
+      // 只保留最近10条记录
+      if (stock.trades.length > 10) stock.trades.shift();
+
+      gameData.userGold -= totalCost;
+      stock.owned += qty;
+      qtyInput.value = 1; // 重置输入框
+      saveData();
+      updateUI();
+      updateStockPanelUI();
+      showNotification('📈 买入成功！', `${stock.name} ×${qty} @${stock.price}金币`);
+    }
+
+    function sellStock(stockId) {
+      const stock = gameData.stocks.find(s => s.id === stockId);
+      if (!stock || stock.owned <= 0 || stock.delisted) {
+        showWarning('没有持仓！');
+        return;
+      }
+
+      const qtyInput = document.getElementById('qty-' + stockId);
+      const qty = Math.max(1, Math.min(stock.owned, parseInt(qtyInput.value) || 1));
+
+      // 记录交易历史
+      if (!stock.trades) stock.trades = [];
+      stock.trades.push({
+        type: 'sell',
+        price: stock.price,
+        qty: qty,
+        time: new Date().toLocaleTimeString()
+      });
+      if (stock.trades.length > 10) stock.trades.shift();
+
+      const revenue = stock.price * qty - 2; // 卖出价 × 数量 - 手续费
+      gameData.userGold += revenue;
+      stock.owned -= qty;
+      saveData();
+      updateUI();
+      updateStockPanelUI();
+      showNotification('📉 卖出成功！', `${stock.name} ×${qty} @${stock.price}金币`);
+    }
+
+  </script>
+
+  <!-- 乱斗模式视图 -->
+  <div class="view-mask" id="battle-view" style="display: none;">
+    <div class="battle-header">
+      <button class="battle-back-btn" id="battle-back-btn">🎋 返回木鱼</button>
+      <div class="battle-header-center">
+        <div class="battle-title">⚔️ 奕冰乱斗 ⚔️</div>
+        <div class="battle-gold-bar">
+          <span class="battle-gold-icon">💰</span>
+          <span>我的金币：</span>
+          <span class="battle-gold-value" id="battle-gold-display">0</span>
+        </div>
+        <div class="battle-time-bar" id="battle-time-display">--</div>
+      </div>
+      <div style="width:90px;"></div>
+    </div>
+    <div class="battle-main">
+      <!-- 左侧角色面板 -->
+      <aside class="battle-char-panel">
+        <div class="battle-char-title">🎯 奕冰</div>
+        <div class="battle-char-display" id="char-avatar-display">🦸</div>
+        <div class="battle-char-stats">
+          <div class="battle-stat-row">
+            <span class="battle-stat-name">❤️ 血量</span>
+            <div class="battle-stat-bar"><div class="battle-stat-fill hp" id="battle-hp-bar" style="width:100%"></div></div>
+            <span class="battle-stat-num" id="battle-hp-value">100/100</span>
+          </div>
+          <div class="battle-stat-row">
+            <span class="battle-stat-name">⚔️ 攻击</span>
+            <div class="battle-stat-bar"><div class="battle-stat-fill atk" id="battle-atk-bar" style="width:20%"></div></div>
+            <span class="battle-stat-num" id="battle-atk-value">10</span>
+          </div>
+          <div class="battle-stat-row">
+            <span class="battle-stat-name">🛡️ 防御</span>
+            <div class="battle-stat-bar"><div class="battle-stat-fill def" id="battle-def-bar" style="width:15%"></div></div>
+            <span class="battle-stat-num" id="battle-def-value">5</span>
+          </div>
+          <div class="battle-stat-row">
+            <span class="battle-stat-name">⚡ 速度</span>
+            <div class="battle-stat-bar"><div class="battle-stat-fill spd" id="battle-spd-bar" style="width:30%"></div></div>
+            <span class="battle-stat-num" id="battle-spd-value">8</span>
+          </div>
+        </div>
+        <div class="battle-equip-title" style="color:#FFD700;text-align:center;font-size:14px;">📦 已装备</div>
+        <div class="battle-equip-grid" id="battle-equip-grid"></div>
+        <div id="battle-martial-container"></div>
+      </aside>
+
+      <!-- 内容区 -->
+      <main class="battle-content">
+        <div class="battle-tabs">
+          <button class="battle-tab-btn active" data-tab="equip">⚔️ 装备商店</button>
+          <button class="battle-tab-btn" data-tab="xinfa">📜 心法商店</button>
+          <button class="battle-tab-btn" data-tab="gongfa">⚔️ 功法商店</button>
+          <button class="battle-tab-btn" data-tab="avatar">🎭 头像商店</button>
+          <button class="battle-tab-btn" data-tab="bag">🎒 背包</button>
+          <button class="battle-tab-btn" data-tab="battle">⚔️ 战斗事件</button>
+        </div>
+
+        <!-- 装备商店 -->
+        <div class="battle-tab-content active" id="battle-tab-equip">
+          <div class="battle-section-title">
+            <span>装备商店</span>
+            <div class="equip-view-toggle">
+              <button class="equip-toggle-btn active" id="equip-view-quality" onclick="switchEquipView('quality')">按品质</button>
+              <button class="equip-toggle-btn" id="equip-view-type" onclick="switchEquipView('type')">按类型</button>
+            </div>
+          </div>
+          <div class="battle-item-grid" id="battle-equip-shop"></div>
+        </div>
+
+        <!-- 心法商店 -->
+        <div class="battle-tab-content" id="battle-tab-xinfa">
+          <div class="battle-section-title">📜 心法商店</div>
+          <div class="battle-item-grid" id="battle-xinfa-shop"></div>
+        </div>
+
+        <!-- 功法商店 -->
+        <div class="battle-tab-content" id="battle-tab-gongfa">
+          <div class="battle-section-title">⚔️ 功法商店</div>
+          <div class="battle-item-grid" id="battle-gongfa-shop"></div>
+        </div>
+
+        <!-- 头像商店 -->
+        <div class="battle-tab-content" id="battle-tab-avatar">
+          <div class="battle-section-title">🎭 头像商店</div>
+          <div class="avatar-shop-grid" id="avatar-shop-grid"></div>
+        </div>
+
+        <!-- 背包 -->
+        <div class="battle-tab-content" id="battle-tab-bag">
+          <div class="battle-section-title">🎒 背包</div>
+          <div class="bag-tabs">
+            <button class="bag-tab-btn active" data-bag="equip" onclick="switchBagTab('equip')">⚔️ 装备</button>
+            <button class="bag-tab-btn" data-bag="xinfa" onclick="switchBagTab('xinfa')">📜 心法</button>
+            <button class="bag-tab-btn" data-bag="gongfa" onclick="switchBagTab('gongfa')">⚔️ 功法</button>
+            <button class="bag-tab-btn" data-bag="avatar" onclick="switchBagTab('avatar')">🎭 头像</button>
+          </div>
+          <div class="bag-content" id="bag-content"></div>
+        </div>
+
+        <!-- 战斗事件 -->
+        <div class="battle-tab-content" id="battle-tab-battle">
+          <div class="battle-section-title">⚔️ 战斗</div>
+          
+          <!-- 副本关卡 -->
+          <div class="dungeon-section">
+            <div class="dungeon-header">
+              <span class="dungeon-title">🏰 副本关卡</span>
+              <span class="dungeon-level" id="dungeon-level-display">第1关</span>
+            </div>
+            <div class="dungeon-progress">
+              <div class="dungeon-progress-bar" id="dungeon-progress-bar" style="width: 1%"></div>
+            </div>
+            <div class="dungeon-info" id="dungeon-info">
+              <div>挑战副本守关者，通关全部100关！</div>
+              <div style="margin-top:5px;font-size:12px;color:#aaa;">当前关卡敌人：随机生成</div>
+            </div>
+            <button class="dungeon-start-btn" id="dungeon-start-btn" onclick="startDungeon()">
+              🎮 开始挑战第1关
+            </button>
+          </div>
+          
+          <!-- 突发事件 -->
+          <div class="event-section">
+            <div class="event-header">
+              <span class="event-title">⚡ 突发事件</span>
+            </div>
+            <div class="battle-timer" id="battle-timer">正在加载...</div>
+            <div class="battle-event-desc">路遇江湖人士，随机触发战斗</div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- 战斗动画遮罩 -->
+  <div class="battle-overlay" id="battle-overlay">
+    <div class="battle-arena">
+      <div class="battle-fighter">
+        <div class="battle-fighter-emoji" id="player-char">🦸</div>
+        <div class="battle-fighter-name">奕冰</div>
+        <div class="battle-fighter-hp"><div class="battle-fighter-hp-fill" id="player-hp-fill" style="width:100%"></div></div>
+      </div>
+      <div style="font-size:40px;color:#FFD700;">VS</div>
+      <div class="battle-fighter">
+        <div class="battle-fighter-emoji" id="enemy-char">👹</div>
+        <div class="battle-fighter-name" id="enemy-name">山贼</div>
+        <div class="battle-fighter-hp"><div class="battle-fighter-hp-fill" id="enemy-hp-fill" style="width:100%"></div></div>
+      </div>
+    </div>
+    <div class="battle-log" id="battle-log"></div>
+    <div class="battle-result" id="battle-result"></div>
+  </div>
+
+  <!-- 战斗事件弹窗 -->
+  <div class="battle-event-popup" id="battle-event-popup">
+    <div class="battle-popup-content">
+      <div class="battle-popup-title" id="battle-popup-title">⚔️ 突发事件</div>
+      <div class="battle-popup-desc" id="battle-popup-desc"></div>
+      <div class="battle-popup-btn-group">
+        <button class="battle-popup-close-btn" onclick="closeBattlePopup()">❌ 关闭</button>
+        <button class="battle-popup-btn" id="battle-popup-btn">⚔️ 进入战斗</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 通知 -->
+  <div class="notification" id="notification">
+    <div class="notif-title" id="notif-title"></div>
+    <div class="notif-content" id="notif-content"></div>
+  </div>
+
+  <script>
+    init();
+  </script>
+
+</body>
+</html>
